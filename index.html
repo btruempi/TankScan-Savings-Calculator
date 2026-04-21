@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TankScan · Savings Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b1e32;--nmid:#122840;--nlt:#1a3a56;
+  --cyan:#00a8e8;--cdk:#0082b5;--clt:#dff1fb;
+  --white:#fff;--bg:#f3f6fa;--bg2:#e4ecf5;--bdr:#c5d4e5;
+  --txt:#0e2035;--muted:#4e6278;
+  --grn:#0d8f43;--glt:#e0f4ea;
+  --org:#f47c20;--red:#c8291f;--rlt:#fdecea;
+  --r:4px;--sh:0 1px 5px rgba(11,30,50,.08);--shm:0 4px 18px rgba(11,30,50,.15);
+  /* aliases used in report sections */
+  --navy-mid:#122840;--navy-lt:#1a3a56;--border:#c5d4e5;--cyan-lt:#dff1fb;--text:#0e2035
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Open Sans',sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ─── HEADER ─── */
+.hdr{background:var(--navy);border-bottom:3px solid var(--cyan)}
+.hdr-top{max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;flex-direction:column;align-items:flex-start;flex-shrink:0;text-decoration:none;gap:2px}
+.logo-txt{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:#fff;letter-spacing:.02em;line-height:1}
+.logo-txt span{color:var(--cyan)}
+.logo-sub{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.03em;margin-top:0}
+.hdr-mid{flex:1;min-width:180px;text-align:center}
+.hdr-right{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.hdr-call{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--cyan);text-decoration:none;letter-spacing:.02em;white-space:nowrap}
+.hdr-call:hover{color:#fff}
+.hdr-demo{background:var(--cyan);color:var(--navy);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;padding:6px 14px;border-radius:var(--r);border:none;cursor:pointer;letter-spacing:.04em;transition:background .12s;white-space:nowrap}
+.hdr-demo:hover{background:#fff}
+.hdr-mid h1{font-family:'Rajdhani',sans-serif;font-size:clamp(15px,2.4vw,24px);font-weight:700;color:#fff;line-height:1.1}
+.hdr-mid p{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+.hdr-trust{background:var(--nmid);border-top:1px solid rgba(0,168,232,.18);padding:5px 24px;display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:center}
+.ti{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:rgba(255,255,255,.46)}
+.ti .ck{color:var(--grn)}.ti a{color:inherit;text-decoration:none}.ti a:hover{color:var(--cyan)}
+
+/* ─── PROGRESS ─── */
+.ptabs{background:var(--nmid);display:flex;position:sticky;top:0;z-index:90;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.ptab{flex:1;padding:10px 6px 8px;text-align:center;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none}
+.ptab .pn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.1);color:rgba(255,255,255,.3);font-size:10px;font-weight:700;margin-bottom:2px;transition:all .2s}
+.ptab .pl{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.ptab:hover{background:rgba(255,255,255,.03)}.ptab.done:hover{background:rgba(0,168,232,.05)}.ptab.active{border-bottom-color:var(--cyan)}.ptab.active .pn{background:var(--cyan);color:var(--navy)}.ptab.active .pl{color:rgba(255,255,255,.9)}
+.ptab.done .pn{background:var(--grn);color:#fff}.ptab.done .pl{color:rgba(255,255,255,.56)}
+.pbar-wrap{background:rgba(255,255,255,.06);height:3px}
+.pbar-fill{height:3px;background:var(--cyan);transition:width .4s ease;width:33%}
+
+/* ─── LAYOUT ─── */
+.main{max-width:1100px;margin:0 auto;padding:0 24px 100px}
+.panel{display:none;padding-top:14px}.panel.active{display:block}
+.sec-hd{margin-bottom:11px}
+.sec-hd h2{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--navy);letter-spacing:.08em;text-transform:uppercase}
+.sec-hd p{font-size:12px;color:var(--muted);margin-top:2px;max-width:540px;line-height:1.42}
+
+/* ─── PRIORITY CARDS ─── */
+.pq-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:14px}
+.pq{background:var(--white);border:1.5px solid var(--bdr);border-radius:var(--r);padding:9px 10px;cursor:pointer;transition:all .12s;user-select:none}
+.pq:hover{border-color:var(--cyan);transform:translateY(-1px);box-shadow:var(--sh)}
+.pq.sel{border-color:var(--cyan);background:var(--clt)}
+.qi{font-size:16px;margin-bottom:2px;display:block}
+.qn{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:1px;letter-spacing:.05em;text-transform:uppercase}
+.qd{font-size:10.5px;color:var(--muted);line-height:1.3}.pq.sel .qd{color:var(--cdk)}
+
+/* ─── ROLE ─── */
+.role-box{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 13px;margin-bottom:12px;box-shadow:var(--sh)}
+.role-box label{display:block;font-size:11px;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em;color:var(--navy)}
+.role-box label span{font-weight:400;color:var(--muted)}
+.role-in{width:100%;border:1.5px solid var(--bdr);border-radius:var(--r);padding:8px 11px;font-family:'Open Sans',sans-serif;font-size:14px;color:var(--txt);background:var(--bg);transition:border-color .14s}
+.role-in:focus{outline:none;border-color:var(--cyan);background:var(--white)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.chip{padding:3px 10px;border-radius:100px;border:1.5px solid var(--bdr);font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .11s;background:var(--white);user-select:none}
+.chip:hover{border-color:var(--cyan);color:var(--cdk)}.chip.on{border-color:var(--cyan);background:var(--cyan);color:var(--white)}
+
+/* ─── MARKET ─── */
+.mkt-lbl{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.mkt-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:6px;margin-bottom:8px}
+.mc{background:var(--white);border:1.5px solid var(--bdr);border-radius:var(--r);padding:8px 11px;cursor:pointer;transition:all .12s;user-select:none;display:flex;align-items:flex-start;gap:8px;height:100%;box-sizing:border-box}
+.mc:hover{border-color:var(--cyan);transform:translateY(-1px);box-shadow:var(--sh)}
+.mc.sel{border-color:var(--cyan);background:var(--clt)}
+.mc-ico{font-size:17px;flex-shrink:0;margin-top:1px;line-height:1}
+.mn{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--navy);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1px}
+.ms{font-size:10.5px;color:var(--muted);line-height:1.28}.mc.sel .ms{color:var(--cdk)}
+.mkt-qr{display:none;background:var(--nmid);border-radius:var(--r);padding:9px 13px;margin-top:5px;border-left:3px solid var(--cyan)}
+.mkt-qr.show{display:block}
+.mqt{font-size:12.5px;color:rgba(255,255,255,.92);font-style:italic;line-height:1.45}
+.mqa{font-size:11px;color:var(--cyan);font-weight:700;margin-top:2px;letter-spacing:.02em}
+.mqlinks{margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.mqlink{font-size:11px;font-weight:700;text-decoration:none;padding:3px 10px;border-radius:100px;border:1px solid rgba(0,174,239,.4);color:var(--cyan);transition:all .12s}
+.mqlink:hover{background:var(--cyan);color:var(--navy)}.mqlink.vid{border-color:rgba(255,80,80,.4);color:#ff6060}.mqlink.vid:hover{background:#c00;color:#fff;border-color:#c00}
+
+/* ─── MONITORING NOTE (step 1 context) ─── */
+.ctx-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.ctx-card{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:8px 12px;box-shadow:var(--sh)}
+.ctx-card label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}
+.ctx-sel{width:100%;border:1.5px solid var(--bdr);border-radius:var(--r);padding:7px 10px;font-family:'Open Sans',sans-serif;font-size:13px;font-weight:600;color:var(--txt);background:var(--bg);cursor:pointer}
+.ctx-sel:focus{outline:none;border-color:var(--cyan);background:var(--white)}
+
+/* ─── SMART DEFAULTS NOTE ─── */
+.smart-note{border-left:3px solid var(--cyan);background:var(--clt);padding:8px 12px;margin-bottom:12px;border-radius:0 var(--r) var(--r) 0}
+
+.smart-note p{font-size:12px;color:var(--cdk);line-height:1.55}
+.smart-note strong{font-weight:700}
+
+/* ─── SLIDERS ─── */
+.sl-sec{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:11px;box-shadow:var(--sh)}
+.sl-hd{background:var(--navy);padding:9px 17px;display:flex;align-items:center;gap:8px}
+.sl-hd .si{font-size:14px}.sl-hd .st{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--cyan)}
+.sl-row{padding:9px 14px 12px;border-bottom:1px solid var(--bg2);display:grid;grid-template-columns:1fr 150px;gap:24px;align-items:center}
+.sl-row:last-child{border-bottom:none}
+.sl-lbl strong{display:block;font-size:13px;font-weight:700;margin-bottom:2px}
+.sl-lbl small{display:block;font-size:11px;color:var(--muted);line-height:1.33;margin-bottom:9px}
+/* track */
+.sl-tr{position:relative;height:24px;display:flex;align-items:center;margin-bottom:0}
+.sl-bg{position:absolute;left:0;right:0;height:6px;border-radius:3px;background:var(--bg2)}
+.sl-fill{position:absolute;left:0;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--cdk),var(--cyan));pointer-events:none}
+.sl-th{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--cyan);border:3px solid var(--white);box-shadow:0 2px 8px rgba(0,174,239,.4);transform:translateX(-50%);pointer-events:none;transition:left .04s}
+.sl-tr input[type=range]{position:absolute;left:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;z-index:2}
+/* tick scale — uses absolute positioning so labels align to real values */
+.sl-ticks{position:relative;height:20px;margin-top:5px}
+.sl-tick{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px}
+.sl-tick::before{content:'';display:block;width:1px;height:6px;background:#c8d8e4}
+.sl-tick span{font-size:10.5px;color:var(--muted);font-weight:600;white-space:nowrap;line-height:1;letter-spacing:.01em}
+/* value input box */
+.sl-vb{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:0;min-width:140px;text-align:center}
+.sl-v-input{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--navy);line-height:1;width:110px;text-align:center;border:2px solid transparent;border-radius:var(--r);padding:4px 5px 2px;background:var(--bg);transition:all .14s;cursor:text}
+.sl-v-input:hover{border-color:var(--cyan);background:var(--white)}
+.sl-v-input:focus{outline:none;border-color:var(--cyan);background:var(--white);box-shadow:0 0 0 3px rgba(0,174,239,.13)}
+.sl-u{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.07em;text-transform:uppercase;display:block;text-align:center;margin-top:1px}
+.sl-edit-hint{font-size:10px;color:rgba(0,174,239,.55);font-weight:600;display:block;text-align:center;margin-top:2px;letter-spacing:.02em}
+/* zero-state: no special styling */
+
+/* ─── LIVE STRIP ─── */
+.live-strip{background:var(--navy);display:flex;align-items:stretch;flex-wrap:wrap}
+.ls-item{text-align:center;padding:10px 14px;flex:1;min-width:70px}
+.ls-item:not(:last-child){border-right:1px solid rgba(255,255,255,.08)}
+.ls-v{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:var(--cyan);display:block;line-height:1}
+.ls-l{font-size:10px;color:rgba(255,255,255,.34);letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+
+/* ─── TICKER ─── */
+.ticker{background:var(--nmid);border-top:1px solid rgba(255,255,255,.07);display:flex;flex-wrap:wrap}
+.tq{padding:9px 16px;flex:1;min-width:220px;border-right:1px solid rgba(255,255,255,.07)}
+.tq:last-child{border-right:none}
+.tqt{font-size:12px;color:rgba(255,255,255,.7);font-style:italic;line-height:1.5}
+.tqa{font-size:10px;color:var(--cyan);font-weight:700;margin-top:3px}
+.tql{font-size:10px;color:rgba(0,174,239,.5);text-decoration:none;margin-left:5px}
+.tql:hover{color:var(--cyan)}
+
+/* ─── BUTTONS ─── */
+.btn{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 20px;border-radius:var(--r);border:none;cursor:pointer;transition:all .13s;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn-pri{background:var(--cyan);color:var(--navy);box-shadow:0 3px 12px rgba(0,174,239,.28)}
+.btn-pri:hover{background:var(--cdk);color:#fff;transform:translateY(-1px)}
+.btn-pri:disabled{opacity:.33;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--bdr)}
+.btn-ghost:hover{border-color:var(--navy);color:var(--navy)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--nlt);transform:translateY(-1px)}
+.btn-grn{background:var(--grn);color:#fff;box-shadow:0 3px 12px rgba(31,158,84,.26)}
+.btn-grn:hover{background:#178444;transform:translateY(-1px)}
+.btn-olw{background:transparent;color:rgba(255,255,255,.82);border:1.5px solid rgba(255,255,255,.26)}
+.btn-olw:hover{border-color:#fff;color:#fff}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--bdr)}
+
+/* ─── RESULTS ─── */
+.res-banner{color:var(--white);background:linear-gradient(108deg,var(--navy),var(--nlt));border-radius:var(--r);padding:20px 24px;border-left:5px solid var(--cyan);box-shadow:var(--shm);margin-bottom:11px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.rb-eye{font-size:11px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--cyan);margin-bottom:5px}
+.rb-main{font-family:'Rajdhani',sans-serif;font-size:clamp(18px,3.4vw,38px);font-weight:700;color:#fff;line-height:1.05}
+.rb-main em{color:var(--cyan);font-style:normal}
+.rb-sub{font-size:12px;color:rgba(255,255,255,.4);margin-top:4px}
+.rb-stats{display:flex;flex-direction:column;gap:7px;align-items:flex-end;flex-shrink:0}
+.rb-stat .sv{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--grn);display:block;line-height:1}
+.rb-stat .sl{font-size:10px;color:rgba(255,255,255,.33);letter-spacing:.06em}
+
+/* ─── ROI BOX (prominent) ─── */
+.roi-box{background:var(--white);border:2px solid var(--grn);border-radius:var(--r);padding:0;overflow:hidden;margin-bottom:11px;box-shadow:var(--shm)}
+.roi-hd{background:var(--grn);padding:8px 18px;display:flex;align-items:center;gap:8px}
+.roi-hd h3{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.roi-body{display:grid;grid-template-columns:repeat(4,1fr);divide-x:1px solid var(--bdr)}
+.roi-item{text-align:center;padding:14px 10px;border-right:1px solid var(--bg2);position:relative}
+.roi-item:last-child{border-right:none}
+.roi-val{font-family:'Rajdhani',sans-serif;font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1;margin-bottom:3px;display:block}
+.roi-val.big{font-size:clamp(28px,4vw,42px)}
+.roi-val.g{color:var(--grn)}.roi-val.c{color:var(--cdk)}.roi-val.o{color:var(--org)}.roi-val.n{color:var(--navy)}
+.roi-lbl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);line-height:1.3}
+.roi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.roi-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--bg2);overflow:hidden}
+.roi-bar-fill{height:100%;background:var(--grn);transition:width 1s ease;width:0}
+
+/* ─── METRICS ─── */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:11px}
+.mcard{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.mcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.mcard.g::after{background:var(--grn)}.mcard.c::after{background:var(--cyan)}.mcard.o::after{background:var(--org)}.mcard.n::after{background:var(--navy)}
+.mc-lbl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;line-height:1.3}
+.mc-val{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;line-height:1;margin-bottom:2px}
+.mc-val.g{color:var(--grn)}.mc-val.c{color:var(--cdk)}.mc-val.o{color:var(--org)}.mc-val.n{color:var(--navy)}
+.mc-sub{font-size:11px;color:var(--muted)}
+
+/* ─── BREAKDOWN ─── */
+.bkd{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:11px;box-shadow:var(--sh)}
+.bkd-hd{display:none}
+.bkd-hd span{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.36)}
+.bkd-hd span:last-child{text-align:right}
+.bkd-row{display:grid;grid-template-columns:1fr 80px 102px;gap:10px;padding:10px 17px;border-bottom:1px solid var(--bg2);align-items:center;transition:background .11s}
+.bkd-row:hover{background:var(--bg)}.bkd-row.neg{background:var(--rlt)}
+.bkd-nm{font-size:13px;font-weight:600;line-height:1.3}
+.bkd-nm small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:2px;line-height:1.4}
+.bkd-bar-bg{height:6px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.bkd-bar-fill{height:100%;border-radius:3px;transition:width .9s cubic-bezier(.4,0,.2,1);width:0}
+.bkd-amt{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;text-align:right}
+.bkd-amt.pos{color:var(--grn)}.bkd-amt.neg{color:var(--red)}.bkd-amt.net{color:var(--navy);font-size:18px}
+.bkd-ft{background:var(--bg);border-top:2px solid var(--bdr);padding:10px 17px;display:grid;grid-template-columns:1fr 80px 102px;gap:10px;align-items:center}
+.bkd-ft-lbl{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--navy)}
+
+/* ─── QUOTE STRIP ─── */
+.qs-wrap{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:11px;box-shadow:var(--sh)}
+.qs-hd{background:var(--nmid);padding:9px 17px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+.qs-hd-lbl{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.qs-hd-links{display:flex;gap:9px;flex-wrap:wrap}
+.qs-hd-lnk{font-size:11px;font-weight:700;color:var(--cyan);text-decoration:none;letter-spacing:.04em;display:flex;align-items:center;gap:3px}
+.qs-hd-lnk:hover{color:#fff}
+.qs-body{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0;border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden}
+.qs-item{padding:11px 14px;border-right:1px solid var(--bg2);border-bottom:1px solid var(--bg2)}
+.qs-mark{display:none}
+.qs-text{font-size:12.5px;color:var(--txt);line-height:1.5;margin-bottom:5px;border-left:2px solid var(--cyan);padding-left:9px}
+.qs-attr{font-size:11px;font-weight:700;color:var(--navy);margin-top:2px}
+.qs-attr span{color:var(--muted);font-weight:400}
+.qs-foot{margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.qs-tag{display:inline-block;background:var(--clt);color:var(--cdk);font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;letter-spacing:.04em}
+.qs-tag.comp{background:rgba(244,124,32,.12);color:var(--org);border-color:rgba(244,124,32,.35);border-radius:20px}
+.qs-lnk{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--cdk);text-decoration:none;padding:2px 8px;border:1px solid var(--bdr);border-radius:100px;transition:all .11s}
+.qs-lnk:hover{background:var(--cyan);color:var(--navy);border-color:var(--cyan)}
+.qs-lnk.vid{color:#c00;border-color:#f5c6c6}.qs-lnk.vid:hover{background:#c00;color:#fff;border-color:#c00}
+
+/* ─── VIDEO BAND ─── */
+.vid-band{background:var(--navy);border-radius:var(--r);padding:14px 18px;margin-bottom:11px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.vid-band .vb-lbl{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.06em;text-transform:uppercase;flex-shrink:0}
+.vid-band .vb-btns{display:flex;flex-wrap:wrap;gap:7px}
+.vb-btn.vb-primary{border-color:var(--cyan);color:var(--cyan);font-weight:700}
+.vb-btn.vb-anchor{border-color:var(--grn);color:var(--grn)}
+.vb-btn{display:inline-flex;align-items:center;gap:5px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--white);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:5px 12px;border-radius:100px;text-decoration:none;transition:all .12s}
+.vb-btn:hover{background:rgba(0,174,239,.22);border-color:var(--cyan);color:var(--cyan)}
+.vb-btn .vy{color:#f00;font-size:12px}
+
+/* ─── WINS ─── */
+.wins-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:12px}
+.win{background:var(--white);border:1px solid var(--bdr);border-left:3px solid var(--cyan);border-radius:var(--r);padding:7px 10px;display:flex;align-items:center;gap:8px;box-shadow:var(--sh)}
+.win-bar{width:3px;height:32px;background:var(--cyan);border-radius:2px;flex-shrink:0;opacity:0.7}
+.win-body{min-width:0}.win-body strong{display:block;font-size:12px;font-weight:700;color:var(--txt);margin-bottom:1px;line-height:1.2}
+.win-body span{display:block;font-size:10.5px;color:var(--muted);line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ─── PERSONA ─── */
+.persona{background:var(--white);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:10px;box-shadow:var(--sh)}
+.persona-hd{background:var(--navy);padding:8px 14px;display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--cyan)}
+.persona-hd h3{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:#fff;letter-spacing:.06em;text-transform:uppercase}
+.persona-body{padding:13px 17px}
+.persona-desc{font-size:12px;color:rgba(255,255,255,.75);line-height:1.5;margin-bottom:9px}
+.p-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(162px,1fr));gap:10px}
+.ps{border-left:3px solid var(--cyan);padding-left:9px}
+.ps-k{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:1px}
+.ps-v{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--navy);line-height:1;margin-bottom:2px}
+.ps-v.g{color:var(--grn)}.ps-v.o{color:var(--org)}
+.ps-d{font-size:12px;color:var(--muted);line-height:1.43}
+
+/* ─── URGENCY ─── */
+.urgency{background:linear-gradient(90deg,#1a3a00,var(--grn),#1a3a00);background-size:200%;animation:ugbar 4s linear infinite;padding:7px 17px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+@keyframes ugbar{0%{background-position:0%}100%{background-position:200%}}
+.ug-txt{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:#fff;letter-spacing:.04em}
+.ug-btn{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;color:var(--navy);background:#fff;padding:3px 12px;border-radius:100px;cursor:pointer;text-decoration:none;border:none;letter-spacing:.04em}
+.ug-btn:hover{background:var(--cyan)}
+
+/* ─── CTA BLOCK ─── */
+.cta-block{background:var(--navy);border-radius:var(--r);overflow:hidden;margin-bottom:11px;box-shadow:var(--shm);border-top:3px solid var(--cyan)}
+.cta-inner{display:grid;grid-template-columns:1fr 228px;align-items:stretch}
+.cta-body{padding:19px 22px}
+.cta-body h3{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:4px}
+.cta-body p{font-size:13px;color:rgba(255,255,255,.48);line-height:1.6;max-width:390px;margin-bottom:12px}
+.cta-acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.cta-ph{display:flex;align-items:center;gap:7px;margin-top:8px;flex-wrap:wrap}
+.cta-ph a{color:var(--cyan);font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;text-decoration:none;letter-spacing:.02em}
+.cta-ph a:hover{color:#fff}
+.cta-ph span{font-size:12px;color:rgba(255,255,255,.36)}
+.cta-side{background:var(--nlt);padding:18px 16px;display:flex;flex-direction:column;justify-content:center;gap:7px;border-left:1px solid rgba(255,255,255,.08)}
+.cta-side-lbl{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:3px}
+.cta-opt{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.05);border-radius:var(--r);border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:all .12s;text-decoration:none}
+.cta-opt:hover{background:rgba(0,174,239,.14);border-color:rgba(0,174,239,.36)}
+.co-ico{font-size:16px;flex-shrink:0}
+.co-txt strong{display:block;font-size:13px;font-weight:700;color:#fff;line-height:1.15}
+.co-txt span{font-size:11px;color:rgba(255,255,255,.4)}
+
+/* ─── PRIORITY CALLOUTS ─── */
+.pc-lbl{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;margin-top:3px}
+
+/* ─── STICKY ─── */
+.sticky,.sticky-bar{position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:2px solid var(--cyan);padding:6px 20px;display:none;z-index:200;box-shadow:0 -4px 18px rgba(0,0,0,.35)}
+.sticky.show,.sticky-bar.show{display:flex}
+.sticky-in{max-width:1100px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
+.sticky-msg{flex:1;min-width:170px}
+.sticky-msg strong{display:block;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:#fff;line-height:1.15;letter-spacing:.02em}
+.sticky-msg span{font-size:12px;color:rgba(255,255,255,.38)}
+.sticky-btns{display:flex;gap:7px;flex-wrap:wrap;align-items:center;flex-shrink:0}
+.sticky-ph{color:var(--cyan);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;padding:8px 12px;border:1.5px solid rgba(0,174,239,.3);border-radius:var(--r);transition:all .12s}
+.sticky-ph:hover{border-color:var(--cyan);background:rgba(0,174,239,.1)}
+
+/* ─── MODAL ─── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center;padding:14px}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:10px;max-width:460px;width:100%;box-shadow:0 12px 44px rgba(0,0,0,.24);overflow:hidden}
+.modal-hd{background:var(--navy);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.modal-hd h3{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:#fff;letter-spacing:.03em}
+.modal-x{background:none;border:none;color:rgba(255,255,255,.42);font-size:20px;cursor:pointer;padding:0 4px;line-height:1}
+.modal-x:hover{color:#fff}
+.modal-body{padding:17px}
+.modal-body p{font-size:13px;color:var(--muted);margin-bottom:13px;line-height:1.6}
+.f-row{margin-bottom:10px}
+.f-row label{display:block;font-size:12px;font-weight:700;color:var(--txt);margin-bottom:4px;letter-spacing:.03em}
+.f-row input,.f-row select{width:100%;border:1.5px solid var(--bdr);border-radius:var(--r);padding:8px 11px;font-family:'Open Sans',sans-serif;font-size:13px;color:var(--txt);background:var(--bg);transition:border-color .13s}
+.f-row input:focus,.f-row select:focus{outline:none;border-color:var(--cyan);background:var(--white)}
+.f-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-ft{display:flex;gap:8px;justify-content:flex-end;padding-top:3px}
+.modal-alts{padding:11px 17px 15px;border-top:1px solid var(--bg2);display:flex;gap:11px;flex-wrap:wrap}
+.mal{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);text-decoration:none;transition:color .11s}
+.mal:hover{color:var(--cdk)}.mal-i{font-size:14px}
+
+/* ═══════════════════════════════════════
+   PRINT STYLES
+═══════════════════════════════════════ */
+@media print{
+  /* hide interactive chrome */
+  .hdr-trust,.ptabs,.pbar-wrap,#panel-1,#panel-2,.sticky,.sticky-bar,.modal-bg,
+  .urgency,.cta-block,.nav-row,.disclaimer,.cta-side,
+  .print-hide{display:none!important}
+  /* show only panel-3 */
+  #panel-3{display:block!important;padding-top:0}
+  body{background:#fff;color:#000;font-size:12pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .main{padding:0;max-width:100%}
+  .hdr-top{padding:10px 0;border-bottom:2pt solid #00aeef}
+  .logo-txt,.hdr-mid h1{color:#000}
+  .logo-sub,.hdr-mid p{color:#555}
+    /* ROI box — keep color */
+  .roi-box{border:2pt solid #1f9e54;page-break-inside:avoid}
+  .roi-hd{background:#1f9e54!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .roi-val.g{color:#1f9e54}.roi-val.c{color:#0081b4}.roi-val.o{color:#f5821f}.roi-val.n{color:#0d2137}
+  /* banner */
+  .res-banner{background:#0d2137!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-left:4pt solid #00aeef;page-break-inside:avoid}
+  .rb-main em{color:#00aeef}
+  /* metrics strip */
+  .metrics{grid-template-columns:repeat(4,1fr);gap:6pt}
+  .mcard{page-break-inside:avoid;border:1pt solid #ccc}
+  /* breakdown */
+  .bkd{page-break-inside:avoid}
+  .bkd-hd{background:#0d2137!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bkd-row.neg{background:#fdecea!important}
+  /* quotes */
+  .qs-wrap{page-break-inside:avoid}
+  .qs-hd{background:#163552!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* wins grid */
+  .wins-grid{grid-template-columns:repeat(4,1fr);gap:5pt}
+  .win{page-break-inside:avoid;border-left:3pt solid #00aeef}
+  /* persona */
+  .persona{page-break-inside:avoid}
+  .persona-hd{background:#00aeef!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* priority callouts */
+  .pc-callouts{page-break-inside:avoid}
+  /* print header */
+  .print-header{display:block!important}
+  /* vid band hidden in print */
+  .vid-band{display:none!important}
+  /* page margins */
+  @page{margin:14mm 12mm}
+}
+
+/* ─── PRINT HEADER (only shows in print) ─── */
+.print-header{display:none;padding:0 0 10pt;margin-bottom:14pt;border-bottom:2pt solid #00aeef}
+.print-header h2{font-family:'Rajdhani',sans-serif;font-size:18pt;font-weight:700;color:#0d2137}
+.print-header p{font-size:10pt;color:#555;margin-top:3pt}
+
+/* ─── MISC ─── */
+.disc{text-align:center;font-size:11px;color:var(--muted);line-height:1.65;padding:0 16px 8px;margin-bottom:75px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .36s ease both}
+.d1{animation-delay:.04s}.d2{animation-delay:.09s}.d3{animation-delay:.14s}.d4{animation-delay:.19s}
+
+@media(max-width:720px){
+  .hdr-top{padding:11px 13px}.main{padding:0 13px 100px}
+  .ctx-grid{grid-template-columns:1fr}
+  .sl-row{grid-template-columns:1fr 120px;gap:12px}
+  .sl-vb{min-width:110px}
+  .bkd-hd,.bkd-row,.bkd-ft{grid-template-columns:1fr auto}.bkd-bar-bg{display:none}
+  .pq-grid{grid-template-columns:repeat(2,1fr)}
+  .wins-grid{grid-template-columns:1fr}
+  .cta-inner{grid-template-columns:1fr}
+  .cta-side{border-left:none;border-top:1px solid rgba(255,255,255,.09)}
+  .res-banner{grid-template-columns:1fr}.rb-stats{flex-direction:row;align-items:center}
+  .roi-body{grid-template-columns:repeat(2,1fr)}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .qs-body{grid-template-columns:1fr}
+  .mkt-grid{grid-template-columns:repeat(2,1fr)}
+  .sticky-btns{justify-content:center;width:100%}
+  .f-2col{grid-template-columns:1fr}
+  .modal-alts{flex-direction:column;gap:9px}
+}
+
+/* ─── PRIORITY ICON DOTS (replacing emojis) ─── */
+.qi{font-size:20px;line-height:1;margin-bottom:4px;display:block}
+
+/* ─── MARKET DOT ─── */
+.mc-ico{font-size:20px;flex-shrink:0;line-height:1;margin-top:1px}
+
+/* ─── CTA SIDE ICONS (CSS-only, no emoji) ─── */
+.co-ico{width:20px;height:20px;border-radius:50%;background:rgba(0,168,232,.15);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;border:1.5px solid rgba(0,168,232,.25)}
+.co-cal::before{content:'⊞';font-size:11px;color:var(--cyan)}
+.co-phone::before{content:'☎';font-size:11px;color:var(--cyan)}
+.co-mail::before{content:'✉';font-size:11px;color:var(--cyan)}
+.co-play::before{content:'▶';font-size:9px;color:var(--cyan)}
+.co-doc::before{content:'≡';font-size:12px;color:var(--cyan)}
+
+/* ─── TRUST BAR SEPARATOR ─── */
+.ti-sep{border-left:1px solid rgba(255,255,255,.12);padding-left:14px;margin-left:4px;font-weight:700;color:rgba(255,255,255,.7) !important}
+.ti-sep a{color:var(--cyan) !important;font-weight:700}
+
+
+/* ── Tablet ── */
+.tri-tablet{flex-shrink:0}
+.tri-t-outer{background:#191919;border-radius:10px;padding:7px 7px 10px;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 1.5px #282828;width:320px}
+.tri-t-topbar{height:12px;display:flex;align-items:center;justify-content:center;margin-bottom:3px}
+.tri-t-cam{width:5px;height:5px;border-radius:50%;background:#282828;border:1px solid #333}
+.tri-t-botbar{height:7px}
+.tri-t-screen{background:#fff;border-radius:2px;overflow:hidden}
+.aip-topbar{background:#0b1e32;padding:5px 9px;display:flex;align-items:center;justify-content:space-between}
+.aip-brand{font-size:10.5px;font-weight:700;color:#fff;letter-spacing:.05em;font-family:Arial,sans-serif}
+.aip-tagline{font-size:7.5px;color:rgba(255,255,255,.45);font-family:Arial,sans-serif}
+.aip-tagline em{color:#00a8e8;font-style:normal}
+.aip-menubar{background:#f3f6fa;padding:2.5px 8px;display:flex;gap:9px;font-size:7.5px;color:#4e6278;border-bottom:1px solid #e2e8f0;font-family:Arial,sans-serif}
+.aip-body{display:grid;grid-template-columns:54% 46%;font-family:Arial,sans-serif;font-size:7.5px}
+.aip-tbl{border-right:1px solid #e2e8f0}
+.aip-th{display:grid;grid-template-columns:10px 12px 36px 22px 38px auto;gap:2px;padding:2.5px 6px;background:#f8fafc;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0}
+.aip-tr{display:grid;grid-template-columns:10px 12px 36px 22px 38px auto;gap:2px;padding:2px 6px;border-bottom:1px solid #f5f7fa;color:#0e2035;align-items:center}
+.aip-tr.sel{background:#f0f7ff}
+.aip-tr.warn{background:#fffcf5}
+.aip-arr{color:#6b7280;font-size:6px}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;flex-shrink:0;vertical-align:middle}
+.dot-r{background:#ef4444}
+.dot-o{background:#f59e0b}
+.dot-g{background:#10b981}
+.aip-map{position:relative;overflow:hidden}
+.aip-map-inner{width:100%;height:100%;min-height:102px;background:linear-gradient(135deg,#dce8f0 0%,#c8d8e8 100%);position:relative}
+.aip-map-roads{position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 18px,rgba(255,255,255,.3) 18px,rgba(255,255,255,.3) 19px)}
+.aip-city{position:absolute;top:6px;left:8px;font-size:6.5px;color:#4e6278;font-weight:600}
+.aip-pin{position:absolute;width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pin-r{background:#ef4444}
+.pin-o{background:#f59e0b}
+.pin-g{background:#10b981}
+.aip-popup{position:absolute;right:5px;top:8px;background:#fff;border-radius:3px;padding:3px 6px;box-shadow:0 2px 8px rgba(0,0,0,.18);min-width:62px}
+.aip-popup-hd{font-size:6px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;border-bottom:1px solid #f0f0f0;padding-bottom:1px}
+.aip-popup-row{display:flex;align-items:center;gap:3px;font-size:6.5px;color:#0e2035;padding:1.5px 0}
+/* ── Phone ── */
+.tri-phone{flex-shrink:0}
+.tri-p-outer{background:#f2f2f2;border-radius:20px;padding:8px 5px;box-shadow:0 10px 32px rgba(0,0,0,.4),0 0 0 1px #ddd,inset 0 0 0 1px rgba(255,255,255,.5);width:108px}
+.tri-p-speaker{width:32px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 5px}
+.tri-p-screen{background:#fff;border-radius:10px;overflow:hidden;font-family:Arial,sans-serif}
+.ph-hdr{background:#f9f9f9;padding:3px 5px;display:flex;align-items:center;border-bottom:1px solid #eee}
+.ph-back{font-size:13px;color:#007aff;line-height:1;font-weight:300}
+.ph-icons{font-size:6px;color:#8e8e93;letter-spacing:1px}
+.ph-subject{font-size:7px;font-weight:700;color:#0e2035;padding:3px 5px 0;line-height:1.3}
+.ph-meta{font-size:6px;color:#8e8e93;padding:1px 5px 2px}
+.ph-sender{font-size:6.5px;padding:2px 5px 3px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;color:#3c3c43}
+.ph-details-lnk{color:#00a8e8;font-weight:700}
+.ph-card{margin:4px;background:#f8f9fc;border:1px solid #e8ecf2;border-radius:5px;padding:5px}
+.ph-card-title{font-size:7px;font-weight:700;text-align:center;letter-spacing:.06em;color:#0e2035;margin-bottom:4px}
+.ph-card-body{display:flex;gap:5px;align-items:center;margin-bottom:4px}
+.ph-drum-wrap{display:flex;align-items:center;gap:3px}
+.ph-drum{width:16px;height:26px;border:1.5px solid #c8d8e8;border-radius:2px;overflow:hidden;position:relative;background:#f0f5f8}
+.ph-level-fill{position:absolute;bottom:0;width:100%;height:23%;background:#f59e0b}
+.ph-pct{font-size:7.5px;font-weight:700;color:#0e2035}
+.ph-info{font-family:Arial,sans-serif}
+.ph-warn-badge{font-size:6.5px;font-weight:700;color:#f47c20}
+.ph-product{font-size:7.5px;font-weight:700;color:#0e2035}
+.ph-gals{font-size:6.5px;color:#4e6278;margin-top:1px}
+.ph-time,.ph-place{font-size:5.5px;color:#8e8e93;line-height:1.3}
+.ph-cta-lnk{text-align:center;font-size:7.5px;font-weight:700;color:#00a8e8;letter-spacing:.04em;padding-top:4px;border-top:1px solid #eee;padding-bottom:1px}
+.ph-actions{display:flex;justify-content:space-around;padding:3px 2px;background:#f4f4f4;font-size:5.5px;color:#4e6278;border-top:1px solid #eee}
+.tri-p-home{width:26px;height:26px;border-radius:50%;background:#e8e8e8;border:2px solid #d4d4d4;margin:5px auto 0}
+/* ── Sensor ── */
+.tri-sensor{text-align:center;flex-shrink:0}
+.tri-sensor-svg{width:100px;height:135px;display:block;margin:0 auto}
+.tri-sensor-lbl{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.65);line-height:1.3;letter-spacing:.04em;text-transform:uppercase;margin-top:3px}
+.tri-sensor-lbl span{font-size:9px;font-weight:400;color:rgba(255,255,255,.35);display:block;text-transform:none;letter-spacing:0}
+@media(max-width:740px){.tri-t-outer{width:240px}.aip-body{grid-template-columns:1fr}.aip-map{display:none}}
+@media(max-width:500px){.tri-tablet{display:none}}
+/* ─── BUTTON PULSE (sticky bar CTA) ─── */
+@keyframes pulse-ring{0%{box-shadow:0 0 0 0 rgba(0,168,232,.5)}70%{box-shadow:0 0 0 8px rgba(0,168,232,0)}100%{box-shadow:0 0 0 0 rgba(0,168,232,0)}}
+.btn-pulse{animation:pulse-ring 2.2s ease-out infinite}
+.s-sub{font-size:11.5px;color:rgba(255,255,255,.52)}
+
+
+/* ─── DYNAMIC ROLE SUB-ROW ─── */
+.sub-row-label{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px;font-weight:600}
+.chips-sub{flex-wrap:wrap;gap:5px}
+.chip-sub{padding:3px 10px;border-radius:100px;border:1px dashed rgba(0,168,232,.4);font-size:11.5px;color:var(--cdk);cursor:pointer;background:transparent;transition:all .12s;font-family:inherit}
+.chip-sub:hover,.chip-sub.on{background:var(--cyan);color:var(--navy);border-color:var(--cyan);font-weight:700}
+
+.btn-lg{padding:11px 24px;font-size:15px;letter-spacing:.04em}
+.ptab:hover{background:rgba(255,255,255,.03)}
+.ptab.done:hover{background:rgba(0,168,232,.05)}
+@media(max-width:720px){.pq-grid,.mkt-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:400px){.pq-grid,.mkt-grid{grid-template-columns:1fr}}
+
+/* ─── MODAL CALENDLY ─── */
+.modal-cal{max-width:780px;width:96vw}
+.modal-tabs{display:flex;gap:6px;flex:1}
+.mtab{background:none;border:1.5px solid var(--border);color:var(--muted);border-radius:4px 4px 0 0;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s}
+.mtab.active{background:var(--cyan);border-color:var(--cyan);color:#fff;font-weight:600}
+.mpanel{display:none}.mpanel.active{display:block}
+.cal-wrap{padding:0 0 8px}.cal-wrap iframe{border:none}
+.modal-hd{display:flex;align-items:flex-end;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:0}
+.featured-q{color:var(--white);background:linear-gradient(135deg,var(--navy-lt),var(--navy-mid));border-left:4px solid var(--cyan);border-radius:var(--r);padding:16px 20px;margin-bottom:14px}
+.fq-text{font-size:15px;font-style:italic;color:var(--cyan-lt);line-height:1.55;margin-bottom:8px}
+.fq-text::before{content:'"';font-size:24px;color:var(--cyan);line-height:0;vertical-align:-8px;margin-right:4px}
+.fq-attr{font-size:12px;color:rgba(255,255,255,.65);font-weight:600;letter-spacing:.04em}
+.op-narrative{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);padding:18px 20px;margin-bottom:0}
+.nar-hd{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:var(--navy);margin-bottom:14px;line-height:1.2}
+.nar-cols{display:grid;grid-template-columns:1fr 32px 1fr;gap:0;align-items:start}
+.nar-col{background:var(--bg);border-radius:var(--r);padding:14px 16px}
+.nar-col.before{border-top:3px solid var(--red)}
+.nar-col.after{border-top:3px solid var(--grn)}
+.nar-col-hd{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.nar-col.before .nar-col-hd{color:var(--red)}
+.nar-col.after .nar-col-hd{color:var(--grn)}
+.nar-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.nar-list li{font-size:12.5px;line-height:1.4;color:var(--txt)}
+.nar-col.before .nar-list li::before{content:"✗ ";color:var(--red);font-weight:700}
+.nar-col.after .nar-list li::before{content:"✓ ";color:var(--grn);font-weight:700}
+.nar-arrow{display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--cyan);font-weight:700;padding-top:40px}
+@media(max-width:720px){.nar-cols{grid-template-columns:1fr}.nar-arrow{transform:rotate(90deg);padding:4px 0}}
+
+/* ─── REPORT PAGE ENHANCEMENTS ─── */
+.recap-strip{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg2);border-radius:var(--r);margin-bottom:8px;flex-wrap:wrap}
+.recap-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.recap-pills{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+.recap-pill{background:var(--navy-lt);border:1px solid var(--border);border-radius:20px;padding:2px 9px;font-size:11px;color:var(--cyan-lt)}
+.recap-edit{background:none;border:1px solid var(--border);border-radius:4px;color:var(--muted);font-size:11px;cursor:pointer;padding:3px 8px;white-space:nowrap}
+.recap-edit:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.kpi{background:var(--navy-mid);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;text-align:center;color:var(--white)}
+.kpi-val{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;line-height:1}
+.kpi-val.g{color:var(--grn)}.kpi-val.c{color:var(--cyan)}.kpi-val.n{color:var(--white)}
+.kpi-lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--white);margin-top:5px}
+.kpi-sub{font-size:10px;color:var(--muted);margin-top:2px}
+
+.report-section{background:var(--navy-mid);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:8px;color:var(--white)}
+.rs-hd{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+.bkd-table{display:flex;flex-direction:column;gap:1px}
+.bkd-hd{display:grid;grid-template-columns:180px 90px 1fr;gap:10px;padding:4px 0 6px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);margin-bottom:4px}
+.bkd-row2{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.bkd-row2.bkd-cost{opacity:.85}
+.bkd-net-row{display:flex;align-items:center;gap:8px;padding:9px 0 4px;border-top:2px solid var(--border);margin-top:4px}
+.bkd-cat{display:flex;align-items:center;gap:5px;min-width:170px;flex-shrink:0;font-size:12px;color:rgba(255,255,255,.85)}
+.bkd-ico{font-size:16px;flex-shrink:0}
+.bkd-num{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;text-align:right;min-width:64px;flex-shrink:0}
+.bkd-num.pos{color:var(--grn)}.bkd-num.neg{color:var(--red)}.bkd-num.net{color:var(--cyan);font-size:20px}
+.bkd-num.big{font-size:22px}
+.bkd-detail small{display:none}
+
+.op-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.op-m{color:var(--white);background:var(--navy-lt);border-radius:var(--r);padding:12px 14px;text-align:center}
+.op-m-val{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--white)}
+.op-m-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+.op-m-sub{font-size:10px;color:var(--cyan);margin-top:2px}
+
+.persona-section{border-left:3px solid var(--cyan)}
+.persona-eye{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:6px}
+.persona-hd2 h3{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--white);margin:0 0 10px}
+.persona-two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.persona-quote-col{border-left:1px solid var(--border);padding-left:18px}
+.persona-quote-col .fq-text{font-size:13px}
+.persona-desc{font-size:14px;color:var(--white);line-height:1.6;margin-bottom:10px}
+
+@media(max-width:720px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .op-metrics{grid-template-columns:repeat(2,1fr)}
+  .bkd-hd,.bkd-row2,.bkd-net-row{grid-template-columns:1fr 70px}
+  .bkd-detail{flex:1;min-width:0}
+  .persona-two-col{grid-template-columns:1fr}
+  .persona-quote-col{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:12px}
+}
+
+/* ─── OP SUMMARY CARD ─── */
+.op-summary{background:var(--navy-mid);border:1px solid var(--navy-lt);border-radius:var(--r);padding:14px 18px;margin-bottom:11px}
+.ops-hd{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.ops-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.ops-item{background:var(--navy-lt);border-radius:4px;padding:8px 11px}
+.ops-item-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:2px}
+.ops-item-val{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--white)}
+.ops-item-sub{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* ─── YOY TABLE ─── */
+.yoy-table{background:var(--navy-mid);border:1px solid var(--navy-lt);border-radius:var(--r);padding:14px 18px;margin-bottom:11px}
+.yoy-hd{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.yoy-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.yoy-col{background:var(--navy-lt);border-radius:4px;padding:10px 8px;text-align:center}
+.yoy-col.yoy-hdr{background:transparent;padding-bottom:4px}
+.yoy-col-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.yoy-col-val{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700}
+.yoy-col-val.pos{color:var(--grn)}
+.yoy-col-val.neg{color:var(--red)}
+.yoy-col-sub{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ─── WINS SECTION wrapper ─── */
+.wins-section{background:var(--navy-mid);border:1px solid var(--navy-lt);border-radius:var(--r);padding:14px 18px;margin-bottom:11px}
+.wins-hd{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+
+/* ─── ASSUMPTIONS ─── */
+.assumptions{color:var(--white);background:var(--navy-mid);border:1px solid var(--navy-lt);border-radius:var(--r);padding:14px 18px;margin-bottom:11px}
+.assum-hd{color:rgba(255,255,255,.5);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.assum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-bottom:10px}
+.assum-row{background:var(--navy-lt);border-radius:4px;padding:7px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.assum-row-lbl{font-size:11px;color:var(--muted)}
+.assum-row-val{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--white);white-space:nowrap}
+.assum-note{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
+
+/* ─── TWO-COLUMN REPORT LAYOUT ─── */
+.two-col-report{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-bottom:10px}
+.tcr-left{margin-bottom:0}.tcr-right{margin-bottom:0}
+
+/* ─── FEATURED QUOTE LINKS ─── */
+.fq-links{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap}
+.fq-links a{font-size:11px;color:var(--cyan);text-decoration:none;border:1px solid var(--cyan);border-radius:3px;padding:3px 8px;transition:background .15s}
+.fq-links a:hover{background:rgba(0,168,232,.15)}
+
+/* ─── MOBILE TWO-COL ─── */
+@media(max-width:860px){
+  .two-col-report{grid-template-columns:1fr}
+}
+
+/* ─── ASSUMPTIONS BLOCK ─── */
+.assumptions{padding:14px 18px;margin-bottom:10px}
+.assum-hd{font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.assum-grid{display:flex;flex-direction:column;gap:0}
+.assum-row{display:grid;grid-template-columns:180px 90px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--bg2);font-size:12px;align-items:start}
+.assum-row:last-child{border-bottom:none}
+.assum-k{color:rgba(255,255,255,.55);font-weight:600}
+.assum-v{color:var(--cyan);font-weight:700;font-family:'Rajdhani',sans-serif;font-size:14px}
+.assum-n{color:rgba(255,255,255,.65)}
+.assum-note{font-size:11px;color:var(--muted);margin-top:10px;font-style:italic;line-height:1.5}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="hdr">
+  <div class="hdr-top">
+    <a class="logo" href="https://tankscan.com" target="_blank">
+      <div class="logo-txt">Tank<span>Scan</span></div>
+      <div class="logo-sub">by AquaPhoenix &nbsp;·&nbsp; Wireless Tank Monitoring</div>
+    </a>
+    <div class="hdr-mid">
+      <h1>How Much Could TankScan Save Your Operation?</h1>
+      <p>Personalized to your role &amp; market &nbsp;·&nbsp; 3 steps &nbsp;·&nbsp; no sign-up needed</p>
+    </div>
+    <div class="hdr-right">
+      <a class="hdr-call" href="tel:+18778477226">&#9742;&nbsp; 1-877-847-7226</a>
+      <button class="hdr-demo" onclick="openModal()">Schedule a Demo</button>
+    </div>
+  </div>
+  <div class="hdr-trust">
+    <div class="ti"><span class="ck">✓</span> 35,000+ Monitors Deployed</div>
+    <div class="ti"><span class="ck">✓</span> Trusted Since 2003</div>
+    <div class="ti"><span class="ck">✓</span> ~30% Fleet Efficiency Gain</div>
+    <div class="ti"><span class="ck">✓</span> ~$1/Day Per Tank</div>
+    <div class="ti"><span class="ck">✓</span> <a href="https://tankscan.com/case-studies" target="_blank">59 Case Studies</a></div>
+    <div class="ti"><span class="ck">✓</span> <a href="https://tankscan.com/videos" target="_blank">Video Testimonials</a></div>
+  </div>
+</div>
+
+<div class="ptabs">
+  <div class="ptab active" id="ptab-1" onclick="tabClick(1)" style="cursor:pointer"><div class="pn">1</div><span class="pl">Your Situation</span></div>
+  <div class="ptab" id="ptab-2" onclick="tabClick(2)" style="cursor:pointer"><div class="pn">2</div><span class="pl">Your Numbers</span></div>
+  <div class="ptab" id="ptab-3" onclick="tabClick(3)" style="cursor:pointer"><div class="pn">3</div><span class="pl">Your Report</span></div>
+</div>
+<div class="pbar-wrap"><div class="pbar-fill" id="pbar"></div></div>
+
+<div class="main">
+
+<!-- ═══════════ STEP 1 ═══════════ -->
+<div class="panel active" id="panel-1">
+  <div class="sec-hd">
+    <h2>What challenges are costing you most?</h2>
+    <p>Select your challenges, role, and industry below — then hit <strong>Calculate My Savings</strong>.</p>
+  </div>
+
+  <div class="pq-grid">
+    <div class="pq" onclick="toggleP(this,'runouts')"><span class="qi">🚨</span><div class="qn">Run-Outs &amp; Lost Accounts</div><div class="qd">Customers running dry — damaged relationships and lost revenue</div></div>
+    <div class="pq" onclick="toggleP(this,'trips')"><span class="qi">🚛</span><div class="qn">Wasted Trips &amp; Poor Routes</div><div class="qd">Drivers checking tanks unnecessarily, routes scheduled without real inventory data</div></div>
+    <div class="pq" onclick="toggleP(this,'emergency')"><span class="qi">⚡</span><div class="qn">Emergency Dispatches</div><div class="qd">Last-minute scrambles costing 2–4× a standard delivery</div></div>
+    <div class="pq" onclick="toggleP(this,'visibility')"><span class="qi">📊</span><div class="qn">No Real-Time Visibility</div><div class="qd">Flying blind until someone physically checks or a customer calls in low</div></div>
+    <div class="pq" onclick="toggleP(this,'labor')"><span class="qi">📈</span><div class="qn">Labor Costs &amp; Scaling</div><div class="qd">Manual monitoring requires more staff as you grow — headcount scales with tanks</div></div>
+    <div class="pq" onclick="toggleP(this,'safety')"><span class="qi">🛡️</span><div class="qn">Safety &amp; Compliance Risk</div><div class="qd">Overfill risk, regulatory exposure, and liability from unmonitored assets</div></div>
+    <div class="pq" onclick="toggleP(this,'retention')"><span class="qi">🤝</span><div class="qn">Losing Customers</div><div class="qd">Accounts leaving after service failures or to competitors who offer monitoring</div></div>
+    <div class="pq" onclick="toggleP(this,'roi')"><span class="qi">💰</span><div class="qn">Justifying the Investment</div><div class="qd">Need a clear ROI case to get leadership approval for monitoring technology</div></div>
+  </div>
+
+  <div class="role-box">
+    <label>Your Role <span>— helps us frame your results around what matters to you</span></label>
+    <input class="role-in" id="roleInput" type="text" placeholder="e.g. Operations Manager, Owner, CFO, Dispatcher, Safety Director…" oninput="onRoleType(this.value)"/>
+    <div class="chips" id="roleChips">
+      <span class="chip" data-bucket="executive" onclick="pickRole(this,'Owner / Operator')">Owner / Operator</span>
+      <span class="chip" data-bucket="ops"       onclick="pickRole(this,'Operations Manager')">Operations Manager</span>
+      <span class="chip" data-bucket="dispatch"  onclick="pickRole(this,'Dispatcher')">Dispatcher / Scheduler</span>
+      <span class="chip" data-bucket="fleet"     onclick="pickRole(this,'Fleet Manager')">Fleet Manager</span>
+      <span class="chip" data-bucket="executive" onclick="pickRole(this,'CEO / President')">CEO / President</span>
+      <span class="chip" data-bucket="cfo"       onclick="pickRole(this,'CFO / Finance')">CFO / Finance</span>
+      <span class="chip" data-bucket="plant"     onclick="pickRole(this,'Plant / Site Manager')">Plant / Site Manager</span>
+      <span class="chip" data-bucket="safety"    onclick="pickRole(this,'HSE / Safety Manager')">Safety / HSE</span>
+      <span class="chip" data-bucket="sales"     onclick="pickRole(this,'VP of Sales')">VP of Sales</span>
+    </div>
+    <div id="roleSubRow" style="display:none;margin-top:5px;padding-top:7px;border-top:1px dashed var(--bdr)">
+      <div class="sub-row-label">More specific:</div>
+      <div class="chips chips-sub" id="roleSubChips"></div>
+    </div>
+  </div>
+
+  <div class="mkt-lbl">Your Industry &amp; Fluid Type</div>
+  <div class="mkt-grid">
+    <div class="mc" onclick="setMkt(this,'fuel')"><span class="mc-ico">⛽</span><div><div class="mn">Fuel Delivery &amp; Distribution</div><div class="ms">Bulk fuel, diesel, gasoline, DEF — farms, fleets, cardlock, municipalities</div></div></div>
+    <div class="mc" onclick="setMkt(this,'lube')"><span class="mc-ico">🛢️</span><div><div class="mn">Lubricants &amp; Oils</div><div class="ms">Motor oil, hydraulic fluid, gear lube — quick lubes, dealerships, plants</div></div></div>
+    <div class="mc" onclick="setMkt(this,'chemical')"><span class="mc-ico">🧪</span><div><div class="mn">Specialty Chemicals</div><div class="ms">Industrial chemicals, glycerin, solvents, laundry chemicals, de-icers</div></div></div>
+    <div class="mc" onclick="setMkt(this,'oilfield')"><span class="mc-ico">🏗️</span><div><div class="mn">Oil Field &amp; Energy</div><div class="ms">Produced water, field chemicals, diesel for generators in remote operations</div></div></div>
+    <div class="mc" onclick="setMkt(this,'usedoil')"><span class="mc-ico">♻️</span><div><div class="mn">Used Oil &amp; Waste Collection</div><div class="ms">Waste oil, antifreeze, wastewater — collection routing, overfill prevention</div></div></div>
+    <div class="mc" onclick="setMkt(this,'ag')"><span class="mc-ico">🌾</span><div><div class="mn">Agriculture &amp; Fertilizer</div><div class="ms">Diesel, liquid fertilizer, water, crop chemicals at farms and ag distributors</div></div></div>
+    <div class="mc" onclick="setMkt(this,'water')"><span class="mc-ico">💧</span><div><div class="mn">Water Management</div><div class="ms">Potable water, wastewater, irrigation — municipalities, HOAs, utilities</div></div></div>
+    <div class="mc" onclick="setMkt(this,'mfg')"><span class="mc-ico">🏭</span><div><div class="mn">Manufacturing &amp; Industrial</div><div class="ms">Coolants, process fluids, lube systems, heat exchange at production facilities</div></div></div>
+  </div>
+  <div class="mkt-qr" id="mktQR">
+    <div class="mqt" id="mktQT"></div>
+    <div class="mqa" id="mktQA"></div>
+    <div class="mqlinks" id="mktQLinks"></div>
+  </div>
+
+
+
+    <div class="ctx-grid">
+    <div class="ctx-card"><label>Geographic Spread</label>
+      <select class="ctx-sel" id="dispersion" onchange="S.dispersion=this.value">
+        <option value="local">Mostly local (&lt;20 mi)</option>
+        <option value="regional" selected>Regional mix (20–100 mi)</option>
+        <option value="remote">Remote / rural (100+ mi)</option>
+      </select></div>
+    <div class="ctx-card"><label>Current Monitoring Method</label>
+      <select class="ctx-sel" id="currentMethod" onchange="S.currentMethod=this.value;updateMonitoringNote()">
+        <option value="manual-scheduled">Manual checks on a schedule</option>
+        <option value="manual-callins">Customer call-ins when low</option>
+        <option value="mixed" selected>Mix of manual + call-ins</option>
+        <option value="partial">Some monitoring already in place</option>
+        <option value="other-system">Using another monitoring system</option>
+      </select></div>
+  </div>
+
+  <div id="monitoringNote" style="display:none" class="smart-note">
+    <p id="monitoringNoteText"></p>
+  </div>
+
+  <div class="nav-row">
+    <div></div>
+    <button class="btn btn-pri btn-lg" id="s1next" onclick="goStep(2)" disabled>Calculate My Savings →</button>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 2 ═══════════ -->
+<div class="panel" id="panel-2">
+  <div class="sec-hd"><h2>Confirm your operation numbers</h2><p>We've pre-filled these based on your market and situation. Adjust any value — savings update live as you drag.</p></div>
+
+  <div id="smartNote2" class="smart-note" style="display:none"><p id="smartNote2Text"></p></div>
+  <div class="sl-sec">
+    <div class="sl-hd"><span class="si">🚛</span><span class="st">Fleet &amp; Tank Details</span></div>
+    <div class="sl-row" id="row-nTanks"><div class="sl-lbl"><strong>Total tanks you monitor or service</strong><small id="hint-nTanks">All locations: customer sites, bulk plants, remote assets, owned tanks</small><div class="sl-tr"><div class="sl-bg"></div><div class="sl-fill" id="fill-nTanks"></div><div class="sl-th" id="thumb-nTanks"></div><input type="range" id="sl-nTanks" min="1" max="500" step="1" oninput="slU('nTanks',this.value)"></div><div class="sl-ticks"><div class="sl-tick" style="left:0%;transform:translateX(0)"><span>1</span></div><div class="sl-tick" style="left:19.8%;transform:translateX(-50%)"><span>100</span></div><div class="sl-tick" style="left:49.9%;transform:translateX(-50%)"><span>250</span></div><div class="sl-tick" style="left:100%;transform:translateX(-100%)"><span>500+</span></div></div></div><div class="sl-vb"><input class="sl-v-input" id="sv-nTanks" type="text" onchange="slUManual('nTanks',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span class="sl-u">tanks</span><span class="sl-edit-hint">✎ type any number</span></div></div>
+    <div class="sl-row" id="row-chkMo"><div class="sl-lbl"><strong>Site visits per tank per month</strong><small id="hint-chkMo">How often does someone physically drive out just to read a gauge or stick a tank?</small><div class="sl-tr"><div class="sl-bg"></div><div class="sl-fill" id="fill-chkMo"></div><div class="sl-th" id="thumb-chkMo"></div><input type="range" id="sl-chkMo" min="0" max="10" step="1" oninput="slU('chkMo',this.value)"></div><div class="sl-ticks"><div class="sl-tick" style="left:0%;transform:translateX(0)"><span>0</span></div><div class="sl-tick" style="left:30%;transform:translateX(-50%)"><span>3</span></div><div class="sl-tick" style="left:50%;transform:translateX(-50%)"><span>5</span></div><div class="sl-tick" style="left:100%;transform:translateX(-100%)"><span>10+</span></div></div></div><div class="sl-vb"><input class="sl-v-input" id="sv-chkMo" type="text" onchange="slUManual('chkMo',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span class="sl-u">visits/mo</span><span class="sl-edit-hint">✎ type any number</span></div></div>
+    <div class="sl-row" id="row-chkCost"><div class="sl-lbl"><strong>Fully-loaded cost per site visit</strong><small id="hint-chkCost">Driver time, fuel &amp; truck wear — full loaded cost</small><div class="sl-tr"><div class="sl-bg"></div><div class="sl-fill" id="fill-chkCost"></div><div class="sl-th" id="thumb-chkCost"></div><input type="range" id="sl-chkCost" min="0" max="500" step="5" oninput="slU('chkCost',this.value)"></div><div class="sl-ticks"><div class="sl-tick" style="left:0%;transform:translateX(0)"><span>$0</span></div><div class="sl-tick" style="left:25%;transform:translateX(-50%)"><span>$125</span></div><div class="sl-tick" style="left:50%;transform:translateX(-50%)"><span>$250</span></div><div class="sl-tick" style="left:100%;transform:translateX(-100%)"><span>$500+</span></div></div></div><div class="sl-vb"><input class="sl-v-input" id="sv-chkCost" type="text" onchange="slUManual('chkCost',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span class="sl-u">per visit</span><span class="sl-edit-hint">✎ type any amount</span></div></div>
+  </div>
+
+  <div class="sl-sec">
+    <div class="sl-hd"><span class="si">⚠️</span><span class="st">Operational Pain Points</span></div>
+    <div class="sl-row" id="row-emergMo"><div class="sl-lbl"><strong>Emergency / unscheduled deliveries per month</strong><small id="hint-emergMo">Run-outs or last-minute call-ins forcing unplanned dispatch across your whole fleet</small><div class="sl-tr"><div class="sl-bg"></div><div class="sl-fill" id="fill-emergMo"></div><div class="sl-th" id="thumb-emergMo"></div><input type="range" id="sl-emergMo" min="0" max="200" step="1" oninput="slU('emergMo',this.value)"></div><div class="sl-ticks"><div class="sl-tick" style="left:0%;transform:translateX(0)"><span>0</span></div><div class="sl-tick" style="left:25%;transform:translateX(-50%)"><span>50</span></div><div class="sl-tick" style="left:50%;transform:translateX(-50%)"><span>100</span></div><div class="sl-tick" style="left:100%;transform:translateX(-100%)"><span>200+</span></div></div></div><div class="sl-vb"><input class="sl-v-input" id="sv-emergMo" type="text" onchange="slUManual('emergMo',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span class="sl-u">/month</span><span class="sl-edit-hint">✎ type any number</span></div></div>
+    <div class="sl-row" id="row-emergPrem"><div class="sl-lbl"><strong>Extra cost premium per emergency delivery</strong><small id="hint-emergPrem">Rush fees, overtime, off-route miles — premium above a standard delivery cost</small><div class="sl-tr"><div class="sl-bg"></div><div class="sl-fill" id="fill-emergPrem"></div><div class="sl-th" id="thumb-emergPrem"></div><input type="range" id="sl-emergPrem" min="0" max="2000" step="25" oninput="slU('emergPrem',this.value)"></div><div class="sl-ticks"><div class="sl-tick" style="left:0%;transform:translateX(0)"><span>$0</span></div><div class="sl-tick" style="left:25%;transform:translateX(-50%)"><span>$500</span></div><div class="sl-tick" style="left:50%;transform:translateX(-50%)"><span>$1K</span></div><div class="sl-tick" style="left:100%;transform:translateX(-100%)"><span>$2K+</span></div></div></div><div class="sl-vb"><input class="sl-v-input" id="sv-emergPrem" type="text" onchange="slUManual('emergPrem',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span class="sl-u">premium</span><span class="sl-edit-hint">✎ type any amount</span></div></div>
+    <div class="sl-row" id="row-runouts"><div class="sl-lbl"><strong>Customer run-out incidents per year</strong><small id="hint-runouts">Times a customer ran completely out before your delivery arrived — all accounts</small><div class="sl-tr"><div class="sl-bg"></div><div class="sl-fill" id="fill-runouts"></div><div class="sl-th" id="thumb-runouts"></div><input type="range" id="sl-runouts" min="0" max="200" step="1" oninput="slU('runouts',this.value)"></div><div class="sl-ticks"><div class="sl-tick" style="left:0%;transform:translateX(0)"><span>0</span></div><div class="sl-tick" style="left:25%;transform:translateX(-50%)"><span>50</span></div><div class="sl-tick" style="left:50%;transform:translateX(-50%)"><span>100</span></div><div class="sl-tick" style="left:100%;transform:translateX(-100%)"><span>200+</span></div></div></div><div class="sl-vb"><input class="sl-v-input" id="sv-runouts" type="text" onchange="slUManual('runouts',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span class="sl-u">/year</span><span class="sl-edit-hint">✎ type any number</span></div></div>
+    <div class="sl-row" id="row-custVal"><div class="sl-lbl"><strong>Average annual revenue per customer account</strong><small id="hint-custVal">Used to estimate the cost of churn when a run-out damages the relationship</small><div class="sl-tr"><div class="sl-bg"></div><div class="sl-fill" id="fill-custVal"></div><div class="sl-th" id="thumb-custVal"></div><input type="range" id="sl-custVal" min="500" max="100000" step="500" oninput="slU('custVal',this.value)"></div><div class="sl-ticks"><div class="sl-tick" style="left:0%;transform:translateX(0)"><span>$5K</span></div><div class="sl-tick" style="left:24.6%;transform:translateX(-50%)"><span>$25K</span></div><div class="sl-tick" style="left:49.7%;transform:translateX(-50%)"><span>$50K</span></div><div class="sl-tick" style="left:100%;transform:translateX(-100%)"><span>$100K+</span></div></div></div><div class="sl-vb"><input class="sl-v-input" id="sv-custVal" type="text" onchange="slUManual('custVal',this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span class="sl-u">/account</span><span class="sl-edit-hint">✎ type any amount</span></div></div>
+  </div>
+
+  <div class="live-strip">
+    <div class="ls-item"><span class="ls-v" id="ls-gross">—</span><span class="ls-l">Est. Gross Savings/Yr</span></div>
+    <div class="ls-item"><span class="ls-v" id="ls-cost">—</span><span class="ls-l">Monitoring Cost/Mo</span></div>
+    <div class="ls-item"><span class="ls-v" id="ls-net">—</span><span class="ls-l">Net Annual Benefit</span></div>
+    <div class="ls-item"><span class="ls-v" id="ls-payback">—</span><span class="ls-l">Payback Period</span></div>
+  </div>
+
+  <div class="ticker">
+    <div class="tq"><div class="tqt">"TankScan monitors have saved me at least 30 minutes of my time per day. I can literally see every tank I manage on one screen."</div><div class="tqa">Chad Kramer, President — Kramer Oil <a class="tql" href="https://tankscan.com/downloads/documents/bulk-fuel-delivery-case-study.pdf" target="_blank">↗ Case study</a></div></div>
+    <div class="tq"><div class="tqt">"It was a nightmare. TankScan has brought our entire supply chain together."</div><div class="tqa">Matt Gudorf, President — Superior Lubricants (240 tanks) <a class="tql" href="https://tankscan.com/downloads/documents/lubricant-distribution-case-study.pdf" target="_blank">↗ Case study</a></div></div>
+    <div class="tq"><div class="tqt">"TankScan gives me the peace of mind so I can sleep at night, knowing I will be alerted if the tank is about to overflow."</div><div class="tqa">Charles, Owner — Priority Holdings, LLC <a class="tql" href="https://tankscan.com/downloads/documents/produced-water-tank-monitoring-case-study.pdf" target="_blank">↗ Case study</a></div></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-ghost" onclick="goStep(1)">← Step 1</button>
+    <button class="btn btn-pri btn-lg" onclick="goStep(3)">See My Full Savings Report →</button>
+  </div>
+</div>
+
+<!-- ═══════════ STEP 3 ═══════════ -->
+<div class="panel" id="panel-3">
+
+  <!-- ── PRINT HEADER ── -->
+  <div class="print-header">
+    <h2>TankScan Savings Report</h2>
+    <p id="print-sub">Personalized estimate based on your operation inputs</p>
+  </div>
+
+  <!-- ── HERO BANNER ── -->
+  <div class="res-banner fu">
+    <div>
+      <div class="rb-eye" id="r-eyebrow">Your Savings Estimate</div>
+      <div class="rb-main">Your operation could save<br><em id="r-gross-hero">—</em> per year</div>
+      <div class="rb-sub" id="r-sub">Based on your inputs — adjust anytime on Step 2</div>
+    </div>
+    <div class="rb-stats">
+      <div class="rb-stat"><span class="sv" id="r-payback-hero">—</span><span class="sl">Payback period</span></div>
+      <div class="rb-stat"><span class="sv" id="r-3yr-hero">—</span><span class="sl">3-year net value</span></div>
+    </div>
+  </div>
+
+  <!-- ── INPUT RECAP STRIP ── -->
+  <div class="recap-strip fu" id="recapStrip">
+    <div class="recap-lbl">Your Inputs</div>
+    <div class="recap-pills" id="recapPills"></div>
+    <button class="recap-edit print-hide" onclick="goStep(1)">&#x270E; Edit</button>
+  </div>
+
+  <!-- ── 4 KPI TILES ── -->
+  <div class="kpi-row">
+    <div class="kpi fu d1"><div class="kpi-val g" id="roi-pct">—</div><div class="kpi-lbl">Annual ROI</div><div class="kpi-sub">Return on monitoring cost</div></div>
+    <div class="kpi fu d2"><div class="kpi-val g" id="roi-net">—</div><div class="kpi-lbl">Net Annual Savings</div><div class="kpi-sub">After TankScan costs</div></div>
+    <div class="kpi fu d3"><div class="kpi-val c" id="roi-pb">—</div><div class="kpi-lbl">Payback Period</div><div class="kpi-sub">Full cost recovery</div></div>
+    <div class="kpi fu d4"><div class="kpi-val n" id="roi-3yr">—</div><div class="kpi-lbl">3-Year Net Value</div><div class="kpi-sub">Cumulative benefit</div></div>
+  </div>
+
+  <!-- ── TWO-COLUMN: BREAKDOWN + ROLE PERSONA ── -->
+  <div class="two-col-report">
+
+    <!-- LEFT: Savings breakdown -->
+    <div class="report-section fu tcr-left">
+      <div class="rs-hd">Where Your Savings Come From</div>
+      <div class="bkd-table">
+        
+        <div class="bkd-row2">
+          <div class="bkd-cat"><span class="bkd-ico">🚛</span><strong>Site Visit Elimination</strong></div>
+          <div class="bkd-num pos" id="v-chk">—</div>
+          <div class="bkd-detail"><div class="bkd-bar-bg"><div class="bkd-bar-fill" id="bar-chk" style="background:var(--grn)"></div></div><small id="bkd-chk-detail">~70% of manual visits removed</small></div>
+        </div>
+        <div class="bkd-row2">
+          <div class="bkd-cat"><span class="bkd-ico">⚡</span><strong>Emergency Prevention</strong></div>
+          <div class="bkd-num pos" id="v-em">—</div>
+          <div class="bkd-detail"><div class="bkd-bar-bg"><div class="bkd-bar-fill" id="bar-em" style="background:var(--grn)"></div></div><small id="bkd-em-detail">~85% fewer run-out emergencies</small></div>
+        </div>
+        <div class="bkd-row2">
+          <div class="bkd-cat"><span class="bkd-ico">🗺️</span><strong>Route Optimization</strong></div>
+          <div class="bkd-num pos" id="v-rt">—</div>
+          <div class="bkd-detail"><div class="bkd-bar-bg"><div class="bkd-bar-fill" id="bar-rt" style="background:var(--cdk)"></div></div><small>Data-driven scheduling — full loads, fewer stops</small></div>
+        </div>
+        <div class="bkd-row2">
+          <div class="bkd-cat"><span class="bkd-ico">🤝</span><strong>Customer Retention</strong></div>
+          <div class="bkd-num pos" id="v-ret">—</div>
+          <div class="bkd-detail"><div class="bkd-bar-bg"><div class="bkd-bar-fill" id="bar-ret" style="background:var(--cdk)"></div></div><small id="bkd-ret-detail">Prevented run-outs protect accounts</small></div>
+        </div>
+        
+        <div class="bkd-row2 bkd-cost">
+          <div class="bkd-cat"><span class="bkd-ico">💳</span><strong>TankScan Investment</strong></div>
+          <div class="bkd-num neg" id="v-cost">—</div>
+          <div class="bkd-detail"><div class="bkd-bar-bg"><div class="bkd-bar-fill" style="background:var(--red);width:100%"></div></div><small>~$30/tank/month — hardware, cellular &amp; cloud platform. No install fees.</small></div>
+        </div>
+        <div class="bkd-net-row">
+          <div class="bkd-cat"><strong>✓ Net Annual Benefit</strong></div>
+          <div class="bkd-num net big" id="v-net">—</div>
+          <div class="bkd-detail"><small>Gross savings minus total TankScan monitoring cost</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Role persona card -->
+    <div class="report-section fu tcr-right persona-section" id="personaSection">
+      <div class="persona-eye" id="personaEyebrow">For Your Role</div>
+      <div class="persona-hd2"><h3 id="personaTitle">—</h3></div>
+      <div>
+        <p class="persona-desc" id="personaDesc">—</p>
+        <div class="p-stats" id="personaStats"></div>
+      </div>
+      <div class="persona-quote-col" id="personaQuoteCol"></div>
+    </div>
+
+  </div><!-- /two-col-report -->
+
+  <!-- ── QUOTE STRIP (with featured quote at top) ── -->
+  <div class="qs-wrap fu" id="quoteStrip">
+    <div class="qs-hd">
+      <span class="qs-hd-lbl" id="qs-hd-lbl">What Your Peers Are Saying</span>
+      <div class="qs-hd-links">
+        <a class="qs-hd-lnk" href="https://tankscan.com/case-studies" target="_blank">All Case Studies ↗</a>
+        <a class="qs-hd-lnk" href="https://tankscan.com/videos" target="_blank">Videos ↗</a>
+      </div>
+    </div>
+    <div id="featured-quote" class="featured-q" style="display:none;margin-bottom:12px">
+      <div class="fq-text" id="fq-text"></div>
+      <div class="fq-attr" id="fq-attr"></div>
+      <div class="fq-links" id="fq-links"></div>
+    </div>
+    <div class="qs-body" id="quoteBody"></div>
+  </div>
+
+  <!-- ── VIDEO TESTIMONIALS ── -->
+  <div class="vid-band fu print-hide">
+    <span class="vb-lbl">Customer Video Testimonials</span>
+    <div class="vb-btns" id="vidBtns"></div>
+  </div>
+
+  <!-- ── ASSUMPTIONS / METHODOLOGY ── -->
+  <div class="assumptions fu" id="assumptionsBlock">
+    <div class="assum-hd">How These Numbers Were Calculated</div>
+    <div class="assum-grid" id="assumGrid"></div>
+    <p class="assum-note" id="assumNote"></p>
+  </div>
+
+  <!-- ── CTA BLOCK ── -->
+  <div class="cta-block fu print-hide" style="margin-top:11px">
+    <div class="cta-inner">
+      <div class="cta-body">
+        <h3>Put These Numbers to Work</h3>
+        <p>A TankScan specialist will confirm your estimate with real fleet data and walk you through a live demo. Most customers recover their full investment within 90 days.</p>
+        <div class="cta-acts">
+          <button class="btn btn-grn btn-pulse" onclick="openModal()">&#x1F4C5; Schedule a Free Demo</button>
+          <a class="btn btn-pri" href="https://tankscan.com/contact" target="_blank">Contact TankScan</a>
+          <button class="btn btn-olw" onclick="window.print()">&#x1F5A8; Print My Report</button>
+        </div>
+        <div class="cta-ph">
+          <span>Or call sales now:</span>
+          <a href="tel:+18778477226">1-877-847-7226</a>
+          <span>— Mon–Fri 8am–5pm CT</span>
+        </div>
+      </div>
+      <div class="cta-side">
+        <div class="cta-side-lbl">Get Started</div>
+        <a class="cta-opt" onclick="openModal()" href="javascript:void(0)"><span class="co-ico co-cal"></span><div class="co-txt"><strong>Schedule a Demo</strong><span>30-min call with a specialist</span></div></a>
+        <a class="cta-opt" href="tel:+18778477226"><span class="co-ico co-phone"></span><div class="co-txt"><strong>Call Sales Direct</strong><span>1-877-847-7226</span></div></a>
+        <a class="cta-opt" href="https://tankscan.com/contact" target="_blank"><span class="co-ico co-mail"></span><div class="co-txt"><strong>Send a Message</strong><span>Reply within 1 business day</span></div></a>
+        <a class="cta-opt" href="https://tankscan.com/videos" target="_blank"><span class="co-ico co-play"></span><div class="co-txt"><strong>Watch Customer Videos</strong><span>10 customer testimonials</span></div></a>
+        <a class="cta-opt" href="https://tankscan.com/case-studies" target="_blank"><span class="co-ico co-doc"></span><div class="co-txt"><strong>Read Case Studies</strong><span>50+ customer stories</span></div></a>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0" class="print-hide">
+    <button class="btn btn-ghost" onclick="goStep(2)">&#x2190; Adjust My Numbers</button>
+    <button class="btn btn-ghost" onclick="goStep(1)">&#x2190; Start Over</button>
+  </div>
+
+  <p class="disc">Estimates based on TankScan customer outcomes and industry averages applied to your inputs. Actual results vary. Contact TankScan for an exact quote and site assessment.</p>
+
+</div>
+<!-- ════ STICKY BAR ════ -->
+<div class="sticky print-hide" id="stickyBar">
+  <div class="sticky-in" style="justify-content:center">
+    <div class="sticky-btns">
+      <button class="btn btn-grn" onclick="openModal()">📅 Schedule a Free Demo</button>
+      <a class="btn btn-pri" href="tel:+18778477226">📞 1-877-847-7226</a>
+      <button class="btn btn-olw print-hide" onclick="window.print()">🖨 Print Report</button>
+    </div>
+  </div>
+</div>
+<!-- preserve s-net/s-pb/s-3yr IDs for JS even though hidden -->
+<span id="s-net" style="display:none"></span>
+<span id="s-pb"  style="display:none"></span>
+<span id="s-3yr" style="display:none"></span>
+
+<!-- ════ DEMO MODAL ════ -->
+<div class="modal-bg" id="modalBg" onclick="closeMBg(event)">
+  <div class="modal modal-cal">
+    <div class="modal-hd">
+      <div class="modal-tabs">
+        <button class="mtab active" id="mtab-cal" onclick="switchMTab('cal')">📅 Pick a Time</button>
+        <button class="mtab" id="mtab-form" onclick="switchMTab('form')">✉ Send a Message</button>
+      </div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <!-- TAB: Calendly embed -->
+    <div id="mpanel-cal" class="mpanel active">
+      <div class="cal-wrap">
+        <div class="calendly-inline-widget"
+             data-url="https://calendly.com/tankscan/demo?hide_gdpr_banner=1&primary_color=00a8e8"
+             style="min-width:280px;height:630px;">
+        </div>
+        <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+      </div>
+    </div>
+    <!-- TAB: Quick contact form -->
+    <div id="mpanel-form" class="mpanel">
+      <div class="modal-body">
+        <p style="margin-bottom:12px;color:var(--muted);font-size:13px;">Prefer email? Fill this out and a TankScan specialist will reach you within 1 business day.</p>
+        <div class="f-2col">
+          <div class="f-row"><label>First Name *</label><input type="text" id="f-fn" placeholder="Jane"/></div>
+          <div class="f-row"><label>Last Name</label><input type="text" id="f-ln" placeholder="Smith"/></div>
+        </div>
+        <div class="f-row"><label>Work Email *</label><input type="email" id="f-em" placeholder="jane@yourcompany.com"/></div>
+        <div class="f-2col">
+          <div class="f-row"><label>Phone (optional)</label><input type="tel" id="f-ph" placeholder="(555) 000-0000"/></div>
+          <div class="f-row"><label>Preferred Time</label>
+            <select id="f-time"><option value="">Any time works</option><option>Morning (8am–12pm CT)</option><option>Afternoon (12pm–5pm CT)</option><option>This week ASAP</option><option>Next week</option></select>
+          </div>
+        </div>
+        <div class="f-row"><label>Company &amp; Role <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="text" id="f-co" placeholder="e.g. Kramer Oil — Operations Manager"/></div>
+        <div class="modal-ft">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-grn" onclick="submitDemo()">📅 Request My Demo</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-alts">
+      <a class="mal" href="tel:+18778477226"><span class="mal-i">📞</span> 1-877-847-7226</a>
+      <a class="mal" href="https://tankscan.com/contact" target="_blank"><span class="mal-i">✉</span> Message via TankScan.com</a>
+      <a class="mal" href="https://tankscan.com/case-studies" target="_blank"><span class="mal-i">📄</span> Browse all case studies</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═════════════════════════════════════
+   STATE
+═════════════════════════════════════ */
+var S={
+  priorities:[],role:'',market:'',dispersion:'regional',currentMethod:'mixed',
+  nTanks:50,chkMo:4,chkCost:95,emergMo:17,emergPrem:495,runouts:10,custVal:6000
+};
+
+/* ═════════════════════════════════════
+   SMART DEFAULTS — market + method based
+   Returns an object with overrides
+═════════════════════════════════════ */
+function getSmartDefaults(){
+  var m=S.market, method=S.currentMethod, p=S.priorities;
+  var d={nTanks:50,chkMo:4,chkCost:95,emergMo:10,emergPrem:495,runouts:8,custVal:6000};
+  /* --- market-specific tank counts --- */
+  if(m==='lube')      d={nTanks:30,chkMo:3,chkCost:85,emergMo:6,emergPrem:275,runouts:6,custVal:12000};
+  if(m==='fuel')      d={nTanks:60,chkMo:4,chkCost:100,emergMo:12,emergPrem:385,runouts:10,custVal:12000};
+  if(m==='chemical')  d={nTanks:40,chkMo:3,chkCost:115,emergMo:8,emergPrem:495,runouts:8,custVal:12000};
+  if(m==='oilfield')  d={nTanks:20,chkMo:4,chkCost:170,emergMo:4,emergPrem:550,runouts:4,custVal:12000};
+  if(m==='usedoil')   d={nTanks:35,chkMo:5,chkCost:90,emergMo:7,emergPrem:275,runouts:7,custVal:6000};
+  if(m==='cstore')    d={nTanks:15,chkMo:6,chkCost:85,emergMo:3,emergPrem:440,runouts:3,custVal:20000};
+  if(m==='ag')        d={nTanks:25,chkMo:3,chkCost:125,emergMo:5,emergPrem:770,runouts:5,custVal:6000};
+  if(m==='water')     d={nTanks:18,chkMo:4,chkCost:105,emergMo:3,emergPrem:550,runouts:3,custVal:9000};
+  if(m==='mfg')       d={nTanks:12,chkMo:8,chkCost:120,emergMo:2,emergPrem:880,runouts:2,custVal:12000};
+  /* --- remote: higher travel costs --- */
+  if(S.dispersion==='remote'){d.chkCost=Math.round(d.chkCost*1.6);d.emergPrem=Math.round(d.emergPrem*1.4);}
+  if(S.dispersion==='local') {d.chkCost=Math.round(d.chkCost*0.7);d.emergPrem=Math.round(d.emergPrem*0.75);}
+  /* --- monitoring method overrides --- */
+  if(method==='manual-callins'){d.chkMo=0;d.chkCost=0;d.emergMo=Math.round(d.emergMo*1.8);}
+  if(method==='mixed'){d.chkMo=Math.round(d.chkMo*0.5);}
+  if(method==='partial'||method==='other-system'){d.chkMo=Math.max(1,Math.round(d.chkMo*0.5));d.emergMo=Math.max(2,Math.round(d.emergMo*0.6));}
+  /* --- priority boosts --- */
+  if(p.indexOf('emergency')!==-1) d.emergMo=Math.round(d.emergMo*1.4);
+  if(p.indexOf('runouts')!==-1)   d.runouts=Math.round(d.runouts*1.4);
+  if(p.indexOf('scale')!==-1)     d.nTanks=Math.round(d.nTanks*1.5);
+  /* cap emergMo at 20% of tank count — realistic maximum */
+  d.emergMo=Math.min(d.emergMo,Math.max(1,Math.round(d.nTanks*0.20)));
+  /* snap to slider bounds */
+  d.nTanks=Math.min(1000,Math.max(1,d.nTanks));
+  d.chkMo=Math.min(20,Math.max(0,d.chkMo));
+  d.chkCost=Math.min(500,Math.max(0,d.chkCost));
+  d.emergMo=Math.min(120,Math.max(0,d.emergMo));
+  d.emergPrem=Math.min(5000,Math.max(0,d.emergPrem));
+  d.runouts=Math.min(200,Math.max(0,d.runouts));
+  d.custVal=Math.min(100000,Math.max(500,d.custVal));
+  return d;
+}
+
+/* ═════════════════════════════════════
+   SLIDER CONFIG
+═════════════════════════════════════ */
+var slCfg={
+  nTanks:   {min:1,   max:500,   step:1,   f:function(v){return String(Math.round(v));}},
+  chkMo:    {min:0,   max:10,    step:1,   f:function(v){return String(Math.round(v));}},
+  chkCost:  {min:0,   max:500,   step:5,   f:function(v){return '$'+Math.round(v);}},
+  emergMo:  {min:0,   max:200,   step:1,   f:function(v){return String(Math.round(v));}},
+  emergPrem:{min:0,   max:2000,  step:25,  f:function(v){return '$'+Math.round(v);}},
+  runouts:  {min:0,   max:200,   step:1,   f:function(v){return String(Math.round(v));}},
+  custVal:  {min:500, max:100000,step:500, f:function(v){return v>=1000?'$'+(v/1000).toFixed(v%1000?1:0)+'K':'$'+v;}}
+};
+
+/* ═════════════════════════════════════
+   MARKET DATA — full quote library
+   comp:true = competitor-switching context
+═════════════════════════════════════ */
+var MKT={
+  fuel:{
+    label:'Fuel Delivery & Distribution',hazard:false,dispMult:1.0,
+    vid:'https://youtu.be/layRrO_gKNE',vidLabel:'High Plains Harvesting',
+    pQ:'"My time is valuable, and while I like dispatching loads, it was taking too much time manually managing inventory."',
+    pA:'Chad Kramer, President — Kramer Oil',pL:'https://tankscan.com/downloads/documents/bulk-fuel-delivery-case-study.pdf',
+    quotes:[
+      {t:'TankScan monitors have saved me at least 30 minutes of my time per day. I can literally see every tank that I manage on one screen as well as ullages for each tank.',a:'Chad Kramer, President',c:'Kramer Oil (bulk fuel delivery, Kansas & Nebraska)',tag:'Time Savings',cs:'https://tankscan.com/downloads/documents/bulk-fuel-delivery-case-study.pdf',csL:'PDF Case Study',roles:['ceo','owner','dispatch','fleet','ops']},
+      {t:'My time is valuable, and while I like dispatching loads and figuring out inventory, it was taking too much time. With TankScan, I have confidence knowing drivers are keeping customer tanks full and running efficient routes.',a:'Chad Kramer, President',c:'Kramer Oil — bulk fuel, 15 locations, Kansas & Nebraska',tag:'Route Efficiency',cs:'https://tankscan.com/downloads/documents/bulk-fuel-delivery-case-study.pdf',csL:'PDF Case Study',roles:['ceo','owner','dispatch']},
+      {t:'My favorite part is looking at the mobile version on my phone. I can see it anytime and anywhere I want. I\'m glad I made the decision to invest with TankScan.',a:'Chad Kramer, President',c:'Kramer Oil — bulk fuel delivery',tag:'Mobile Access',cs:'https://tankscan.com/downloads/documents/bulk-fuel-delivery-case-study.pdf',csL:'PDF Case Study',roles:['ceo','owner','ops']},
+      {t:'TankScan takes the guess work out of our delivery process. We can schedule on-time deliveries easily, providing our customers with the peace of mind that they\'ll never run out of fuel.',a:'Jerry Chaput, Fuel Manager',c:'Mitten Inc. (bulk fuel storage & distribution, Oakley KS)',tag:'On-Time Delivery',cs:'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','fleet','ops','sales']},
+      {t:'The installation process was easy and TankScan was ready to help when we had questions. Once the monitors were installed, we were amazed at how easy it was to access the data from each tank.',a:'Jerry Chaput, Fuel Manager',c:'Mitten Inc. — bulk fuel & C-store, Kansas',tag:'Easy Setup',cs:'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','ops','plant']},
+      {t:'TankScan allows us to check our fuel levels anywhere and at any time, so we can be proactive, placing orders for fuel delivery before we run low.',a:'Jeff Johns, Transportation Director',c:'Brantley County Schools — 48 bus routes, 3,200 miles/day',tag:'Fleet Fuel',cs:'https://tankscan.com/downloads/documents/fuel-management-case-study.pdf',csL:'PDF Case Study',roles:['fleet','ops','dispatch']},
+      {t:'Since using TankScan, our average delivery has increased by about 600 gallons on a 2,800-gallon tank. It also saves us one trip per month — about 82 miles.',a:'Jeff Weis, Owner',c:'Weis Oil (bulk fuel delivery, Bird Island MN)',tag:'Route Optimization',cs:'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',csL:'PDF Case Study',roles:['ceo','owner','dispatch','fleet']},
+      {t:'There were no concerns implementing TankScan. If you\'re looking to accurately monitor your fuel level inventory, TankScan is the way to go.',a:'Austin Simons, Manager',c:'Thorstenson Trucking, LLC (20 trucks, Selby SD)',tag:'Diesel Fuel',cs:'https://tankscan.com/downloads/documents/diesel-fuel-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops','fleet']},
+      {t:'Our drivers never have to worry about our fuel supply now that the tanks are monitored with TankScan. The monitors have helped save us time and become more efficient with our inventory management.',a:'Cody Metz, Superintendent',c:'Bobcat Contracting (energy services, oil & gas pipeline)',tag:'Driver Confidence',cs:'https://tankscan.com/downloads/documents/fuel-storage-tank-monitoring-for-contractors-case-study.pdf',csL:'PDF Case Study',roles:['fleet','superintendent','ops','sales']},
+      {t:'Prior to TankScan, we had to go out and manually check the fuel tanks. Checking from the website anywhere, anytime has proven to be very convenient. The low-level alerts are also helpful in catching a tank before it runs empty.',a:'Cody Metz, Superintendent',c:'Bobcat Contracting — horizontal tanks for oil & gas equipment fleet',tag:'Low-Level Alerts',cs:'https://tankscan.com/downloads/documents/fuel-storage-tank-monitoring-for-contractors-case-study.pdf',csL:'PDF Case Study',roles:['superintendent','fleet','ops']},
+      {t:'We are able to reduce the number of fuel deliveries by 50%, limiting traffic on their job sites and ensuring customers never worry about fuel inventory.',a:'Jacob Johnston, Dispatch Supervisor',c:'Chief Petroleum (Colorado Springs, fuel & lubricants)',tag:'50% Fewer Deliveries',cs:'https://tankscan.com/downloads/documents/tank-level-inventory-management-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','vpops','ceo']},
+      {t:'Monitoring our customers\' fuel inventories allows us to eliminate wasted deliveries so customers can take advantage of our best pricing based on the largest amount of fuel delivered per day.',a:'Jacob Johnston, Dispatch Supervisor',c:'Chief Petroleum — commercial fleet fueling, Colorado Springs',tag:'Pricing Advantage',cs:'https://tankscan.com/downloads/documents/tank-level-inventory-management-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','sales','cfo']},
+      {t:'Our customers do not have to worry about their fuel inventory. We keep an eye on it for them and let them know when a delivery is needed — worry free.',a:'Jacob Johnston, Dispatch Supervisor',c:'Chief Petroleum — value-added monitoring for commercial customers',tag:'Customer Value-Add',cs:'https://tankscan.com/downloads/documents/tank-level-inventory-management-case-study.pdf',csL:'PDF Case Study',roles:['sales','retention','dispatch']},
+      {t:'The TankScan system has been wonderful. Customer service has been excellent and anytime we have had any issues they have been resolved quickly.',a:'Terry Simmons, Road & Bridge Superintendent',c:'Upshur County Road & Bridge Dept.',tag:'Customer Service',cs:'https://tankscan.com/downloads/documents/fuel-delivery-for-county-road-maintenance-case-study.pdf',csL:'PDF Case Study',roles:['ops','coo','plant']},
+      {t:'We won a new customer because of TankScan. They were very impressed that we could monitor their tank levels remotely and provide them with that information.',a:'Jeff Crump, Owner',c:'Crump Oil (fuel & oil distribution)',tag:'Win New Customers',cs:'https://tankscan.com/downloads/documents/fuel-and-oil-dIstribution-case-study.pdf',csL:'PDF Case Study',roles:['owner','ceo','sales']},
+      {t:'On-time deliveries are now a reality. TankScan has allowed us to be proactive instead of reactive with our deliveries.',a:'Steve Samuelson, Owner',c:'Samuelson Tire & Oil (tank farm)',tag:'On-Time Delivery',cs:'https://tankscan.com/downloads/documents/tank-farm-case-study.pdf',csL:'PDF Case Study',roles:['owner','ceo','ops','dispatch']},
+      {t:'TankScan helps us manage our inventory and field operations efficiently. We have better visibility into our tank levels and can plan our deliveries more effectively.',a:'Operations Manager',c:'City Service Valcon LLC (diesel & petroleum)',tag:'Inventory Visibility',cs:'https://tankscan.com/downloads/documents/diesel-and-petroleum-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ops','dispatch','fleet']},
+      {t:'TankScan has helped us avoid generating dead air. We can monitor our backup generator fuel levels remotely and get alerted before we run out.',a:'Operations Manager',c:'National Radio Platform (diesel generator monitoring)',tag:'Run-Out Prevention',cs:'https://tankscan.com/downloads/documents/diesel-generator-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ops','plant','hse']},
+      {t:'Radar technology offered a superior solution for our taller tanks. TankScan gave us accurate readings we couldn\'t get before.',a:'Operations Manager',c:'Cemstone Concrete (tall tank diesel monitoring)',tag:'Accuracy',cs:'https://tankscan.com/downloads/documents/diesel-fuel-monitoring-tall-tanks-case-study.pdf',csL:'PDF Case Study',roles:['ops','plant']},
+    ]
+  },
+  lube:{
+    label:'Lubricants & Oils',hazard:false,dispMult:0.85,
+    vid:'https://youtu.be/lgt4u3NpQWw',vidLabel:'Shelor Motor Mile',
+    pQ:'"The wireless tank farm level monitors give us the confidence we need to keep our business growing with reliable and consistent supplies of lubricants."',
+    pA:'Marilyn Cook, Office Manager — Pinnacle Resources',pL:'https://tankscan.com/downloads/documents/lubricant-monitoring-tall-tanks-case-study.pdf',
+    quotes:[
+      {t:'The process was difficult and clunky. If you didn\'t know the equation or how to do it, mistakes were easily made. Now with TankScan, the process is simple — employees aren\'t required to mess with anything.',a:'DJ Griffin, CEO',c:'Griffin Fast Lube Family — 90+ monitors across 57 Jiffy Lube franchise locations',tag:'Process Simplicity',cs:'https://tankscan.com/downloads/documents/fast-lube-bulk-tank-inventory-case-study.pdf',csL:'PDF Case Study',roles:['ceo','owner','ops','plant']},
+      {t:'With TankScan, our bulk oil inventory is exact. We have precise clarity on what\'s in each tank. We no longer feel the need to hoard inventory just in case.',a:'DJ Griffin, CEO',c:'Griffin Fast Lube — 57 Jiffy Lube franchise locations (CO, UT, NV)',tag:'Inventory Accuracy',cs:'https://tankscan.com/downloads/documents/fast-lube-bulk-tank-inventory-case-study.pdf',csL:'PDF Case Study',roles:['ceo','owner','cfo','procurement']},
+      {t:'TankScan is saving us thousands of dollars. We\'re averaging $10,368 a year in overtime savings alone — one employee whose sole job was updating the spreadsheet.',a:'DJ Griffin, CEO',c:'Griffin Fast Lube — 57 Jiffy Lube franchise locations',tag:'$10,368 Saved',cs:'https://tankscan.com/downloads/documents/fast-lube-bulk-tank-inventory-case-study.pdf',csL:'PDF Case Study',roles:['ceo','cfo','owner']},
+      {t:'It was a nightmare. We only did it once a week because it was so labor intensive. TankScan has brought our entire supply chain together.',a:'Matt Gudorf, President & CMO',c:'Superior Lubricants — 240 tanks monitored, $10,368/yr in overtime eliminated',tag:'Supply Chain',cs:'https://tankscan.com/downloads/documents/lubricant-distribution-case-study.pdf',csL:'PDF Case Study',roles:['ceo','cfo','vpops','procurement'],comp:true},
+      {t:'Before using TankScan, we relied on manual tank measurement, which sometimes resulted in overfilled tanks or some that weren\'t filled to capacity.',a:'Matt Gudorf, President',c:'Superior Lubricants — before switching to TankScan',tag:'Manual Measurement Problems',cs:'https://tankscan.com/downloads/documents/lubricant-distribution-case-study.pdf',csL:'PDF Case Study',roles:['ceo','ops','plant'],comp:true},
+      {t:'We immediately saw why we needed TankScan. Now, we always have an accurate reading of our inventory levels. TankScan helps us understand our daily and monthly usage so we can purchase just enough to ensure just-in-time deliveries.',a:'Matt Gudorf, President',c:'Superior Lubricants — tried another system that "failed almost immediately"',tag:'Switched to TankScan',cs:'https://tankscan.com/downloads/documents/lubricant-distribution-case-study.pdf',csL:'PDF Case Study',roles:['cfo','procurement','coo'],comp:true},
+      {t:'The real impact was when we were able to see the inventory levels every single day. TankScan has brought our entire supply chain together.',a:'Matt Gudorf, President',c:'Superior Lubricants (240 tanks, lubricant distribution)',tag:'Daily Visibility',cs:'https://tankscan.com/downloads/documents/lubricant-distribution-case-study.pdf',csL:'PDF Case Study',roles:['ceo','vpops','coo']},
+      {t:'We\'re able to negotiate with vendors when ordering inventory because we know what we need and when we need it — saving about 5% of the purchase price of commodity products.',a:'Matt Gudorf, President',c:'Superior Lubricants (purchasing leverage from TankScan data)',tag:'5% Procurement Savings',cs:'https://tankscan.com/downloads/documents/lubricant-distribution-case-study.pdf',csL:'PDF Case Study',roles:['cfo','procurement']},
+      {t:'The wireless tank farm level monitors give us the confidence we need to keep our business growing with reliable and consistent supplies. It has saved us a lot of time, and in that regard, money.',a:'Marilyn Cook, Office Manager',c:'Pinnacle Resources (50,000-gal lubricant tanks, Pine Bluff AR)',tag:'Growth Confidence',cs:'https://tankscan.com/downloads/documents/lubricant-monitoring-tall-tanks-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops','vpops']},
+      {t:'Pinnacle Resources was able to reduce unnecessary tasks, improve reliability, and know what is happening with inventory at all times — without daily trips to the tanks.',a:'Pinnacle Resources',c:'Pinnacle Resources — eliminated daily operator trips to check sight gauges',tag:'Eliminated Daily Trips',cs:'https://tankscan.com/downloads/documents/lubricant-monitoring-tall-tanks-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops','plant']},
+      {t:'Quality support is essential to meeting customer demand. Santie Oil relies on TankScan to ensure their lubricant customers are never left waiting.',a:'Santie Oil Company',c:'Specialty lubricants distribution',tag:'Customer Demand',cs:'https://tankscan.com/downloads/documents/specialty-lubricant-distribution-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/nFN23f9172Y',vidL:'Watch Video',roles:['sales','dispatch','ceo']},
+      {t:'TankScan has improved our efficiencies and inventory visibility significantly. We have a much better handle on our tank levels across all locations.',a:'Operations Manager',c:'Northern Energy, Inc. (bulk oil tank farm)',tag:'Inventory Visibility',cs:'https://tankscan.com/downloads/documents/bulk-oil-tank-farm-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ops','coo','fleet']},
+      {t:'TankScan has helped us eliminate wasted trips and maintain a reliable service schedule. We know exactly when a tank needs service before the customer calls.',a:'Service Manager',c:'Lube Plus Inc. (industrial fluid management)',tag:'Wasted Trips',cs:'https://tankscan.com/downloads/documents/industrial-fluid-management-case-study.pdf',csL:'PDF Case Study',roles:['ops','dispatch','fleet']},
+    ]
+  },
+  chemical:{
+    label:'Specialty Chemicals',hazard:true,dispMult:1.1,
+    vid:'https://youtu.be/nKlYVZwkfxk',vidLabel:'National Coatings',
+    pQ:'"We wanted a product that could minimize our everyday tasks. TankScan has improved our efficiency and ease of operation."',
+    pA:'Justin, VP of Operations — Washing Systems',pL:'https://tankscan.com/downloads/documents/monitoring-remote-laundry-chemical-tanks-case-study.pdf',
+    quotes:[
+      {t:'We wanted a product that could minimize our everyday tasks. TankScan has improved our efficiency and ease of operation.',a:'Justin, VP of Operations',c:'Washing Systems (commercial laundry chemical supplier)',tag:'Everyday Efficiency',cs:'https://tankscan.com/downloads/documents/monitoring-remote-laundry-chemical-tanks-case-study.pdf',csL:'PDF Case Study',roles:['vpops','ops','coo']},
+      {t:'TankScan strengthens our field operations by giving our team remote visibility into chemical inventory without requiring drive-outs just to check levels.',a:'Justin, VP of Operations',c:'Washing Systems — chemical delivery to commercial laundry accounts',tag:'Field Operations',cs:'https://tankscan.com/downloads/documents/monitoring-remote-laundry-chemical-tanks-case-study.pdf',csL:'PDF Case Study',roles:['vpops','fleet','dispatch','ops']},
+      {t:'Differential pressure sensors had a 40% fail rate resulting in costly run outs and dead heading runs. TankScan solved the reliability problem.',a:'T&R Oil Company',c:'Diesel Exhaust Fluid (DEF) monitoring — previous sensor failures eliminated',tag:'Sensor Reliability',cs:'https://tankscan.com/downloads/documents/diesel-exhaust-fluid-solutions-case-study.pdf',csL:'PDF Case Study',roles:['ops','vpops','cfo'],comp:true},
+      {t:'After switching from our previous monitoring system, we eliminated wasted dead-heading runs and costly DEF run-outs that damaged customer relationships.',a:'T&R Oil Company',c:'T&R Oil — switched to TankScan from failing sensor system',tag:'Switched to TankScan',cs:'https://tankscan.com/downloads/documents/diesel-exhaust-fluid-solutions-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','fleet','sales'],comp:true},
+      {t:'Our clients needed fast and consistent remote access to bulk liquid inventory in their on-site tank farm — and to share inventories securely with off-site vendors.',a:'Doug, Supervisor',c:'ICS Electrical Services (industrial process & automation, Cincinnati OH)',tag:'Remote Access',cs:'https://tankscan.com/downloads/documents/bulk-liquid-inventory-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['supervisor','plant','ops','coo']},
+      {t:'TankScan has helped our client by automatically sending out chemical orders to their vendors — which simplified their entire inventory management.',a:'Frank, ICS Electrical Services',c:'ICS Electrical Services (chemical tank farm, Lebanon OH)',tag:'Auto-Ordering',cs:'https://tankscan.com/downloads/documents/bulk-liquid-inventory-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','ops','procurement']},
+      {t:'Remote tank monitoring application deployed across multiple clients, each with many locations and multiple tanks. TankScan was chosen for world-class customer service and proven reliability.',a:'KBC Technology (Digital Energy Management)',c:'Global energy consulting — migrated legacy monitoring platform to TankScan',tag:'Platform Migration',cs:'https://tankscan.com/downloads/documents/bulk-liquid-inventory-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['vpops','coo','ceo'],comp:true},
+      {t:'The migration plan allowed existing customers to retain their hardware and redirect data to TankScan software — low entry cost, minimal engineering, easy to scale.',a:'KBC Technology',c:'KBC Technology — switched entire client base to TankScan platform',tag:'Scalable Migration',cs:'https://tankscan.com/downloads/documents/bulk-liquid-inventory-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ceo','coo','vpops'],comp:true},
+      {t:'Non-contact radar eliminates the need for manual solvent measurements and provides more accurate, reliable inventory data for coatings production scheduling.',a:'National Coatings Inc.',c:'Solvent inventory management using non-contact radar',tag:'Solvent Accuracy',cs:'https://tankscan.com/downloads/documents/solvent-inventory-management-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/nKlYVZwkfxk',vidL:'Watch Video',roles:['plant','ops','procurement']},
+      {t:'Remote level monitoring eliminates unreliable and unpredictable tank readings for concrete admixture production — manual checks were too inconsistent.',a:'Concrete Admixture Manufacturer',c:'Concrete admixture production — replacing inaccurate manual measurements',tag:'Admixture Production',cs:'https://tankscan.com/downloads/documents/concrete-admixtures-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','ops','cfo']},
+      {t:'Our production forecasting and on-time deliveries have improved dramatically. TankScan lets us see exactly what customers need before we make the long haul.',a:'Operations Manager',c:'Rayco Chemical (specialty chemical delivery)',tag:'On-Time Delivery',cs:'https://tankscan.com/downloads/documents/monitoring-remote-specialty-chemical-tanks-case-study.pdf',csL:'PDF Case Study',roles:['ops','dispatch','sales']},
+      {t:'TankScan has added real value to our sales and efficiency. Our customers love that we can monitor their tanks and deliver before they run out.',a:'Sales Manager',c:'Chemical Consultants Inc. (bulk chemical monitoring)',tag:'Win New Customers',cs:'https://tankscan.com/downloads/documents/bulk-chemical-tank-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['sales','ops','ceo']},
+      {t:'TankScan has improved our delivery efficiencies and our service to customers. We can now plan routes based on actual inventory instead of guessing.',a:'Operations Manager',c:'Midwest Chemical Co. (metal processing fluids)',tag:'Route Efficiency',cs:'https://tankscan.com/downloads/documents/metal-processing-fluidstank-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ops','dispatch','plant']},
+      {t:'Improved reliability and reduced labor — those are the two biggest benefits we\'ve seen since deploying TankScan for our industrial fluid tanks.',a:'Plant Manager',c:'Industrial facility (fluid monitoring)',tag:'Labor Savings',cs:'https://tankscan.com/downloads/documents/industrial-fluid-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','ops','coo']},
+    ]
+  },
+  oilfield:{
+    label:'Oil Field & Energy',hazard:true,dispMult:1.55,
+    vid:'https://youtu.be/nmmofyIj0qE',vidLabel:'Priority Holdings',
+    pQ:'"TankScan gives me the peace of mind so I can sleep at night, knowing I will be alerted if the produced water tank is about to overflow."',
+    pA:'Charles, Owner & Operations Manager — Priority Holdings, LLC (Duncan, OK)',pL:'https://tankscan.com/downloads/documents/produced-water-tank-monitoring-case-study.pdf',
+    quotes:[
+      {t:'TankScan gives me the peace of mind so I can sleep at night, knowing I will be alerted if the produced water tank is about to overflow.',a:'Charles, Owner & Operations Manager',c:'Priority Holdings, LLC (independent oil & gas, Oklahoma)',tag:'Peace of Mind',cs:'https://tankscan.com/downloads/documents/produced-water-tank-monitoring-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/nmmofyIj0qE',vidL:'Watch Video',roles:['owner','hse','ops']},
+      {t:'As a one-man operation, it\'s a hassle to routinely check the produced water tank level, but it would harm the environment if it overflows. TankScan handles it for me.',a:'Charles, Owner',c:'Priority Holdings, LLC — remote single-operator site in southern Oklahoma',tag:'Overflow Prevention',cs:'https://tankscan.com/downloads/documents/produced-water-tank-monitoring-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/nmmofyIj0qE',vidL:'Watch Video',roles:['owner','hse','ops']},
+      {t:'TankScan enhances safety by eliminating the need to climb on top of tanks for manual tank measurement. Once installed, we were amazed at how easy it was to access the data.',a:'Stephan Buckingham, Sales & Rental Manager',c:'Basin Concrete (oil field support services, concrete admixture)',tag:'Climber Safety',cs:'https://tankscan.com/downloads/documents/fuel-tank-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['hse','sales','ops']},
+      {t:'Basin provides TankScan to customers as a value-added solution — giving oil field operators remote visibility into their tanks without sending someone to the site.',a:'Stephan Buckingham, Sales & Rental Manager',c:'Basin Concrete — oil field service provider offering TankScan as add-on',tag:'Value-Added Service',cs:'https://tankscan.com/downloads/documents/fuel-tank-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['sales','ceo','owner']},
+      {t:'Improved reliability and safety recognized — remote level monitoring for chemical tanks in oil field operations eliminates the need for routine site visits.',a:'Wolf Resources',c:'Wolf Resources — chemical tank management in oil field operations',tag:'Reliability & Safety',cs:'https://tankscan.com/downloads/documents/chemical-tank-management-case-study.pdf',csL:'PDF Case Study',roles:['cfo','coo','vpops','hse']},
+      {t:'Manually monitoring remote storage tanks is expensive, inefficient and even dangerous when required to climb on top to stick the tanks.',a:'Sherri McDaniel, President',c:'ATEK Access Technologies — TankScan product launch statement',tag:'Safety Case',cs:'https://tankscan.com/downloads/documents/bulk-liquid-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ceo','hse','owner']},
+      {t:'Remote monitoring keeps our data center running 24/7. TankScan ensures our backup generator fuel is always at safe levels without manual checks.',a:'Facilities Manager',c:'Springs Hosting (remote diesel generator)',tag:'Run-Out Prevention',cs:'https://tankscan.com/downloads/documents/remote-diesel-generator-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ops','plant','hse']},
+    ]
+  },
+  usedoil:{
+    label:'Used Oil & Waste Collection',hazard:true,dispMult:1.0,
+    vid:'https://youtu.be/JaVVugHs-KI',vidLabel:'Heartland Petroleum',
+    pQ:'"With the TankScan solution we can now max out every load, getting the most efficiency out of every stop."',
+    pA:'Jim Trouba, General Manager — TGAL Recycling (10–15% logistics savings)',pL:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',
+    quotes:[
+      {t:'With the TankScan solution we can now max out every load, getting the most efficiency out of every stop. TGAL estimates a 10–15% savings on logistic costs by stopping less often and hauling out full loads.',a:'Jim Trouba, General Manager',c:'TGAL Recycling — wastewater & waste liquid collection, Boonville IN',tag:'Load Efficiency',cs:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops','fleet','dispatch']},
+      {t:'The monitor system allows TGAL a hands-off approach to managing the tanks. Less time for both parties involving calling, stopping, and checking tank levels.',a:'Jim Trouba, General Manager',c:'TGAL Recycling — waste liquid collection',tag:'Hands-Off Ops',cs:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops','dispatch','plant','sales']},
+      {t:'A TankScan alert on a random weekend caught a frozen pipe crack — helping mitigate a flood and saving $250,000 in product that would have otherwise been damaged.',a:'TGAL Recycling',c:'$250,000 saved from a single overnight weekend alert',tag:'$250K Saved',cs:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['hse','cfo','coo','owner']},
+      {t:'For the longest time we used the honor system and trusted that older technology was accurate with what was logged. With small quantities in large tanks, the gauges presented too much room for error.',a:'Neil Danziger, Operations Manager',c:'HAZ~MAT Environmental Services (used oil, antifreeze, oily liquids — 23 tanks)',tag:'Accuracy Problem Solved',cs:'https://tankscan.com/downloads/documents/used-oil-and-waste-liquid-collection-case-study.pdf',csL:'PDF Case Study',roles:['ops','cfo','owner'],comp:true},
+      {t:'We like the TankScan system because it allows us to set each monitor to read at different intervals depending on tank contents. It works within our network and allows us to do up-to-the-minute readings.',a:'Neil Danziger, Operations Manager',c:'HAZ~MAT Environmental Services — 23 tanks of used oil, antifreeze & oily liquids',tag:'Flexible Monitoring',cs:'https://tankscan.com/downloads/documents/used-oil-and-waste-liquid-collection-case-study.pdf',csL:'PDF Case Study',roles:['ops','plant','supervisor']},
+      {t:'Since the system is Internet-based, I\'m able to log in anytime — I can even check the tank levels while out of the office.',a:'Neil Danziger, Operations Manager',c:'HAZ~MAT Environmental Services (environmental services company, southeast US)',tag:'Remote Access',cs:'https://tankscan.com/downloads/documents/used-oil-and-waste-liquid-collection-case-study.pdf',csL:'PDF Case Study',roles:['ops','owner','dispatch']},
+      {t:'TankScan takes the guesswork out of our inventory system. On a daily basis our volume varies, and it\'s nice to look at the monitors to see how much volume we have so we don\'t have overflow issues.',a:'Neil Danziger, Operations Manager',c:'HAZ~MAT Environmental Services — overpayment eliminated through accurate measurement',tag:'Overflow & Overpayment',cs:'https://tankscan.com/downloads/documents/used-oil-and-waste-liquid-collection-case-study.pdf',csL:'PDF Case Study',roles:['ops','cfo','hse','plant']},
+      {t:'Heartland Petroleum uses local wireless monitors for waste oil tanks, streamlining collection routing and eliminating unnecessary stops.',a:'Heartland Petroleum',c:'Waste oil collection (local wireless monitors)',tag:'Route Optimization',cs:'https://tankscan.com/downloads/documents/used-oil-and-waste-liquid-collection-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/JaVVugHs-KI',vidL:'Watch Video',roles:['dispatch','fleet','ops']},
+      {t:'TankScan takes the guess work out of our delivery process. We can schedule on-time deliveries easily, providing our customers with the peace of mind that they\'ll never run out of fuel.',a:'Jerry Chaput, Fuel Manager',c:'Mitten Inc. (bulk fuel storage & distribution, Oakley KS)',tag:'On-Time Delivery',cs:'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','fleet','ops','sales']},
+    ]
+  },
+  cstore:{
+    label:'C-Store / Petroleum Management',hazard:false,dispMult:0.7,
+    vid:'https://youtu.be/nFN23f9172Y',vidLabel:'Santie Oil',
+    pQ:'"TankScan takes the guess work out of our delivery process. We can schedule on-time deliveries easily."',
+    pA:'Jerry Chaput, Fuel Manager — Mitten Inc.',pL:'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',
+    quotes:[
+      {t:'We knew we needed a way to streamline our delivery process. With its reliable system and full-service support, TankScan was the ideal choice.',a:'Jerry Chaput, Fuel Manager',c:'Mitten Inc. — Mitten Travel Plaza C-store, Oakley KS',tag:'Streamlined Process',cs:'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','ops','owner']},
+      {t:'Manually monitoring tank levels was taking up to a half hour each time. TankScan eliminated that entirely and gave us remote visibility from any device.',a:'Jerry Chaput, Fuel Manager',c:'Mitten Inc. — C-store and bulk fuel distribution',tag:'30-Min Savings Per Visit',cs:'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','fleet','ops']},
+      {t:'We reduced the number of fuel deliveries by 50%, limiting traffic on customer job sites while ensuring customers never worry about their fuel inventory.',a:'Jacob Johnston, Dispatch Supervisor',c:'Chief Petroleum (Colorado Springs — fuel & lubricants to commercial fleets)',tag:'50% Delivery Reduction',cs:'https://tankscan.com/downloads/documents/tank-level-inventory-management-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','coo','cfo','vpops']},
+      {t:'Inventory auditing process refined — providing accurate and consistent fuel readings at all distribution locations.',a:'United Trading Company',c:'Fuel distribution monitoring — inventory tracking optimized',tag:'Inventory Auditing',cs:'https://tankscan.com/downloads/documents/fuel-distribution-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ops','procurement','cfo']}
+    ]
+  },
+  ag:{
+    label:'Agriculture & Fertilizer',hazard:false,dispMult:1.3,
+    vid:'https://youtu.be/mM2lhV8Z_FU',vidLabel:'Creekside Farming',
+    pQ:'"Automating field operations reduces environmental risks and improves visibility of liquid fertilizer across all farming locations."',
+    pA:'Flying-V Grain (liquid fertilizer monitoring)',pL:'https://tankscan.com/downloads/documents/liquid-fertilizer-monitoring-case-study.pdf',
+    quotes:[
+      {t:'Automating field operations reduces environmental risks and improves visibility of liquid fertilizer across all farming locations without manual trips.',a:'Flying-V Grain',c:'Liquid fertilizer monitoring for field operations',tag:'Fertilizer Automation',cs:'https://tankscan.com/downloads/documents/liquid-fertilizer-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops','hse']},
+      {t:'Field operations automated — remote monitoring of liquid fertilizer gives producers visibility into every tank location without driving out to check levels.',a:'Flying-V Grain',c:'Flying-V Grain — field liquid fertilizer tank monitoring',tag:'Remote Field Visibility',cs:'https://tankscan.com/downloads/documents/liquid-fertilizer-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['owner','fleet','dispatch']},
+      {t:'Diesel fuel monitoring at remote farm locations creates real efficiencies and eliminates wasted drive-outs just to check a level.',a:'Creekside Farming',c:'Creekside Farming — diesel fuel for remote farm equipment',tag:'Farm Diesel',cs:'https://tankscan.com/downloads/documents/agriculture-diesel-fuel-delivery-management-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/mM2lhV8Z_FU',vidL:'Watch Video',roles:['owner','fleet','ops']},
+      {t:'High Plains Harvesting uses TankScan to monitor diesel tanks at remote harvest locations — ensuring equipment never runs dry during critical harvest windows.',a:'High Plains Harvesting',c:'Harvest contractor — diesel monitoring at remote sites across multiple states',tag:'Harvest Operations',cs:'https://tankscan.com/downloads/documents/diesel-fuel-monitoring-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/layRrO_gKNE',vidL:'Watch Video',roles:['owner','fleet','superintendent','sales']},
+      {t:'One million gallons of liquid fertilizer optimized at a single terminal — remote monitoring provides inventory visibility across all bulk storage with zero manual checks.',a:'Granite City Terminal',c:'Liquid fertilizer wholesaler — 1M+ gallons monitored',tag:'1M Gallons Optimized',cs:'https://tankscan.com/downloads/documents/liquid-fertilizer-monitoring-for-wholesaler-case-study.pdf',csL:'PDF Case Study',roles:['coo','vpops','cfo']},
+      {t:'Remote diesel fuel monitoring saves significant time and eliminates unnecessary trips to growing locations — California nursery reduces labor and improves scheduling.',a:'T-Y Nursery',c:'T-Y Nursery — diesel fuel at remote growing locations, California',tag:'Nursery Fuel',cs:'https://tankscan.com/downloads/documents/diesel-fuel-monitoring-plant-nursery-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops','fleet','sales']},
+      {t:'North Carolina small grain producer reduces risk of heirloom crop damage with remote water level monitoring — knowing when to act before critical levels are reached.',a:'Tidewater Grain Co.',c:'Tidewater Grain Co. — field water management for heirloom crop production',tag:'Crop Protection',cs:'https://tankscan.com/downloads/documents/field-water-management-case-study.pdf',csL:'PDF Case Study',roles:['owner','hse','ops']},
+      {t:'We have peace of mind knowing the water supply won\'t run dry for our livestock. TankScan monitors our water storage tanks 24 hours a day.',a:'Farm Owner',c:'Forest Glen Oaks Dairy Farm (livestock water)',tag:'Run-Out Prevention',cs:'https://tankscan.com/downloads/documents/livestock-water-tank-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops']},
+      {t:'TankScan has created real efficiencies on our farm. We no longer have to drive out to check fuel levels — we just look at the app.',a:'Farm Owner',c:'Thykeson Farms Inc. (agriculture diesel delivery)',tag:'Labor Savings',cs:'https://tankscan.com/downloads/documents/agriculture-diesel-fuel-delivery-management-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops']},
+      {t:'Remote monitoring helps us maintain profitable, healthy and productive crops. We know our inventory levels at all times and can react before a shortage occurs.',a:'Operations Manager',c:'Nutrien Ag Solutions (bulk liquid agriculture)',tag:'Inventory Visibility',cs:'https://tankscan.com/downloads/documents/bulk-liquid-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ops','plant','procurement']},
+    ]
+  },
+  water:{
+    label:'Water Management',hazard:false,dispMult:1.2,
+    vid:'https://youtu.be/VPuNekDxeQo',vidLabel:'V5 Vineyards',
+    pQ:'"$250,000 saved — a TankScan weekend alert caught a frozen pipe before the wastewater tanks flooded a production facility."',
+    pA:'TGAL Recycling — wastewater monitoring',pL:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',
+    quotes:[
+      {t:'$250,000 saved — a TankScan alert on a random weekend caught a frozen cracked pipe flooding the wastewater collection area before it became catastrophic.',a:'Jim Trouba, General Manager',c:'TGAL Recycling (wastewater monitoring, 24/7 production facility)',tag:'$250K Saved',cs:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['hse','cfo','coo','owner']},
+      {t:'Over an 8-year period, unmonitored tanks overflowed about two dozen times overnight or on weekends — each requiring 4 hours of cleanup. TankScan ended that.',a:'TGAL Recycling',c:'TGAL Recycling — 24/7 production facility, Boonville IN',tag:'Overflow History Ended',cs:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['hse','plant','coo']},
+      {t:'Remote level monitoring for vineyard water tank supply ensures consistent irrigation throughout the growing season — no more manual checks or uncertainty.',a:'V5 Vineyards',c:'V5 Vineyards — water supply monitoring, California vineyard',tag:'Vineyard Irrigation',cs:'https://tankscan.com/downloads/documents/water-leakage-monitoring-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/VPuNekDxeQo',vidL:'Watch Video',roles:['owner','ops']},
+      {t:'Vineyard water monitoring eliminates the need to physically check remote tank locations during critical growing periods — giving operators peace of mind from anywhere.',a:'V5 Vineyards',c:'V5 Vineyards — California vineyard water supply',tag:'Peace of Mind',cs:'https://tankscan.com/downloads/documents/water-leakage-monitoring-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/VPuNekDxeQo',vidL:'Watch Video',roles:['owner','hse','ops']},
+      {t:'Water tank monitors save $10,000 per year while maintaining happy tenants at a commercial property complex.',a:'Commercial Property Manager',c:'Desert Southwest landlord — commercial/residential water tank management',tag:'$10K/yr Savings',cs:'https://tankscan.com/downloads/documents/commercial-property-water-management-case-study.pdf',csL:'PDF Case Study',roles:['owner','cfo','ops','sales']},
+      {t:'TankScan simplifies water management at a remote subdivision — monitoring wells, a large reservoir, and chlorine tanks for a housing community from one dashboard.',a:'Sunshine Village HOA',c:'Sunshine Village — wells, reservoir, and chlorine tanks for housing community',tag:'HOA Water System',cs:'https://tankscan.com/downloads/documents/housing-community-water-management-case-study.pdf',csL:'PDF Case Study',roles:['ops','owner','hse']},
+      {t:'TankScan gave us increased visibility and a consistent water supply for our residential neighborhood. We get alerts before anyone runs out of water.',a:'Water System Manager',c:'Residential water management district',tag:'Run-Out Prevention',cs:'https://tankscan.com/downloads/documents/community-drinking-water-management-case-study.pdf',csL:'PDF Case Study',roles:['ops','hse','plant']},
+      {t:'Critical water levels are now prevented with automated alerts. TankScan helped us optimize our entire water management system.',a:'Property Manager',c:'Silver Leaf Ranch (residential drinking water)',tag:'Automated Alerts',cs:'https://tankscan.com/downloads/documents/residential-drinking-water-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['ops','owner','hse']},
+      {t:'TankScan simplified our water management at a remote subdivision. We used to drive out constantly — now the system tells us when action is needed.',a:'HOA Manager',c:'Silvertip Springs HOA (remote water management)',tag:'Labor Savings',cs:'https://tankscan.com/downloads/documents/homeowners-association-water-management-case-study.pdf',csL:'PDF Case Study',roles:['ops','owner']},
+    ]
+  },
+  mfg:{
+    label:'Manufacturing & Industrial',hazard:true,dispMult:0.9,
+    vid:'https://youtu.be/2j_GP5c9S0U',vidLabel:'Lhoist (Satellite)',
+    pQ:'"Costs reduced, reliability improved at a Midwest manufacturer monitoring rooftop and mezzanine heat exchange fluid systems 24/7."',
+    pA:'TankScan manufacturing case study',pL:'https://tankscan.com/downloads/documents/roof-top-and-mezzanine-heat-exchange-monitoring-case-study.pdf',
+    quotes:[
+      {t:'TankScan was completely new to us, but making sure our clients have a consistent supply of chemicals played an important role in the automation process.',a:'Doug, Supervisor',c:'ICS Electrical Services (Cincinnati — industrial process & automation)',tag:'Chemical Supply',cs:'https://tankscan.com/downloads/documents/bulk-liquid-inventory-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['supervisor','plant','ops','coo']},
+      {t:'Previously, clients needed to check their tank inventories multiple times a week to ensure steady manufacturing output. TankScan made that unnecessary.',a:'Doug, Supervisor',c:'ICS Electrical Services — industrial client in Lebanon, Ohio',tag:'Manufacturing Continuity',cs:'https://tankscan.com/downloads/documents/bulk-liquid-inventory-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','supervisor','coo']},
+      {t:'Costs reduced and reliability improved — Midwest manufacturer monitors rooftop and mezzanine heat exchange fluid systems around the clock without staff.',a:'Midwest Manufacturer',c:'Midwest manufacturer — rooftop heat exchange fluid monitoring',tag:'24/7 Reliability',cs:'https://tankscan.com/downloads/documents/roof-top-and-mezzanine-heat-exchange-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','coo','ops','cfo']},
+      {t:'TankScan helps a jet engine manufacturer improve operational reliability by monitoring lube system health — eliminating the risk of undetected low fluid conditions.',a:'Jet Engine Manufacturer',c:'Jet engine manufacturer — lube system health monitoring, precision production',tag:'Precision Manufacturing',cs:'https://tankscan.com/downloads/documents/lube-system-health-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','hse','coo','cfo']},
+      {t:'Jet engine manufacturer eliminated the risk of costly production interruptions caused by unmonitored lubricant levels in critical systems.',a:'Jet Engine Manufacturer',c:'Aerospace/precision manufacturing — lube system monitoring',tag:'Downtime Prevention',cs:'https://tankscan.com/downloads/documents/lube-system-health-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','cfo','vpops']},
+      {t:'Wi-Fi monitors for lubricant totes and drums at a large automotive dealership streamline inventory, reduce waste, and eliminate manual checks.',a:'Shelor Motor Mile',c:'Shelor Motor Mile — automotive dealership lubricant tote monitoring',tag:'Dealership Lube',cs:'https://tankscan.com/downloads/documents/fast-lube-bulk-tank-inventory-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/lgt4u3NpQWw',vidL:'Watch Video',roles:['ops','plant','procurement','sales']},
+      {t:'Mineral solution tank monitoring via satellite communications keeps production flowing at remote mineral processing sites around the clock.',a:'Lhoist',c:'Lhoist — satellite-connected mineral solution tank monitoring',tag:'Remote Satellite',cs:'https://tankscan.com/downloads/documents/specialty-lubricant-distribution-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/2j_GP5c9S0U',vidL:'Watch Video',roles:['ops','coo','hse','plant']},
+      {t:'TankScan has helped our client by automatically sending out chemical orders to their vendors — which simplified their entire inventory management.',a:'Frank, ICS Electrical Services',c:'ICS Electrical Services (chemical tank farm, Lebanon OH)',tag:'Auto-Ordering',cs:'https://tankscan.com/downloads/documents/bulk-liquid-inventory-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','ops','procurement']},
+      {t:'Monitoring our critical systems has reduced our operational costs significantly. TankScan gives us reliability we couldn\'t achieve before.',a:'Plant Manager',c:'ATEK Metal Technologies (filter & fluid monitoring)',tag:'Cost Reduction',cs:'https://tankscan.com/downloads/documents/filter-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['plant','ops','coo']},
+    ]
+  },
+  other:{
+    label:'Various / Exploring',hazard:false,dispMult:1.0,
+    pQ:'"In-field tank level data and automated alerts improve fleet efficiencies by 30% on average and eliminate costly run outs."',
+    pA:'TankScan — 35,000+ monitors deployed across North America',pL:'https://tankscan.com/case-studies',
+    quotes:[
+      {t:'TankScan monitors have saved me at least 30 minutes of my time per day. I can literally see every tank that I manage on one screen.',a:'Chad Kramer, President',c:'Kramer Oil (fuel delivery)',tag:'30 Min/Day Saved',cs:'https://tankscan.com/downloads/documents/bulk-fuel-delivery-case-study.pdf',csL:'PDF Case Study',roles:['ceo','owner','ops','dispatch']},
+      {t:'TankScan takes the guess work out of our delivery process. We can schedule on-time deliveries easily.',a:'Jerry Chaput, Fuel Manager',c:'Mitten Inc. (bulk fuel delivery)',tag:'Fuel',cs:'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',csL:'PDF Case Study',roles:['dispatch','fleet','ops']},
+      {t:'With the TankScan solution we can now max out every load, getting the most efficiency out of every stop.',a:'Jim Trouba, General Manager',c:'TGAL Recycling (waste collection)',tag:'Waste Collection',cs:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['owner','ops','fleet']},
+      {t:'TankScan gives me the peace of mind so I can sleep at night, knowing I will be alerted if the tank is about to overflow.',a:'Charles, Owner',c:'Priority Holdings, LLC (oil field)',tag:'Oil Field',cs:'https://tankscan.com/downloads/documents/produced-water-tank-monitoring-case-study.pdf',csL:'PDF Case Study',vid:'https://youtu.be/nmmofyIj0qE',vidL:'Watch Video',roles:['owner','hse','ops']},
+      {t:'We immediately saw why we needed TankScan. Now, we always have an accurate reading of our inventory levels.',a:'Matt Gudorf, President',c:'Superior Lubricants',tag:'Accuracy',cs:'https://tankscan.com/downloads/documents/lubricant-distribution-case-study.pdf',csL:'PDF Case Study',roles:['ceo','ops','cfo'],comp:true},
+      {t:'$250,000 saved — a weekend TankScan alert caught a frozen pipe before it caused a catastrophic wastewater overflow.',a:'TGAL Recycling',c:'TGAL Recycling (wastewater monitoring)',tag:'$250K Saved',cs:'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',csL:'PDF Case Study',roles:['hse','cfo','owner','sales']},
+      {t:'The process was difficult and clunky. Now with TankScan, the process is simple — employees aren\'t required to mess with anything.',a:'DJ Griffin, CEO',c:'Griffin Fast Lube — 57 Jiffy Lube locations',tag:'Process Simplicity',cs:'https://tankscan.com/downloads/documents/fast-lube-bulk-tank-inventory-case-study.pdf',csL:'PDF Case Study',roles:['ceo','owner','ops']},
+      {t:'TankScan takes the guesswork out of our inventory system. On a daily basis our volume varies, and it\'s nice to look at the monitors to see how much volume we have so we don\'t have overflow issues.',a:'Neil Danziger, Operations Manager',c:'HAZ~MAT Environmental Services — overpayment eliminated through accurate measurement',tag:'Overflow & Overpayment',cs:'https://tankscan.com/downloads/documents/used-oil-and-waste-liquid-collection-case-study.pdf',csL:'PDF Case Study',roles:['ops','cfo','hse','plant']},
+      {t:'It was a nightmare. We only did it once a week because it was so labor intensive. TankScan has brought our entire supply chain together.',a:'Matt Gudorf, President & CMO',c:'Superior Lubricants — 240 tanks monitored, $10,368/yr in overtime eliminated',tag:'Supply Chain',cs:'https://tankscan.com/downloads/documents/lubricant-distribution-case-study.pdf',csL:'PDF Case Study',roles:['ceo','cfo','vpops','procurement'],comp:true},
+    ]
+  }
+};
+var ALL_VIDS=[
+  {url:'https://youtu.be/lgt4u3NpQWw',label:'🔧 Shelor Motor Mile — Lubricants'},
+  {url:'https://youtu.be/JaVVugHs-KI',label:'🛢️ Heartland Petroleum — Waste Oil'},
+  {url:'https://youtu.be/mM2lhV8Z_FU',label:'🌾 Creekside Farming — Diesel Fuel'},
+  {url:'https://youtu.be/layRrO_gKNE',label:'🌾 High Plains Harvesting — Diesel'},
+  {url:'https://youtu.be/BHtVX69d0bc',label:'✈️ Temporary Tank Solutions — Aviation'},
+  {url:'https://youtu.be/nmmofyIj0qE',label:'🏗️ Priority Holdings — Salt Water'},
+  {url:'https://youtu.be/VPuNekDxeQo',label:'🍇 V5 Vineyards — Water Supply'},
+  {url:'https://youtu.be/nFN23f9172Y',label:'🔩 Santie Oil — Specialty Lubricants'},
+  {url:'https://youtu.be/2j_GP5c9S0U',label:'⚙️ Lhoist — Mineral Solutions'},
+  {url:'https://youtu.be/nKlYVZwkfxk',label:'🧪 National Coatings — Solvents'}
+];
+
+/* ═════════════════════════════════════
+   STEP 1 INTERACTIONS
+═════════════════════════════════════ */
+function toggleP(el,key){
+  var i=S.priorities.indexOf(key);
+  if(i===-1){S.priorities.push(key);el.classList.add('sel');}
+  else{S.priorities.splice(i,1);el.classList.remove('sel');}
+  chkBtn();
+}
+function setMkt(el,key){
+  document.querySelectorAll('.mc').forEach(function(x){x.classList.remove('sel');});
+  el.classList.add('sel');S.market=key;
+  var m=MKT[key];
+  if(!m){chkBtn();return;}
+  var bk=getBucket();
+  var best=null;
+  if(m.quotes&&m.quotes.length){
+    var kmap={
+      runouts:'run-out|never run|empty|dry|outage',
+      emergency:'emergency|scramble|panic|unplanned',
+      trips:'wasted|unnecessary|route|dispatch',
+      visibility:'see every|anywhere|one screen|log in|mobile',
+      routing:'route|schedule|guess|predict|call-in',
+      labor:'time|nightmare|clunky|simple|manual|labor',
+      safety:'safety|climb|ladder|sleep at night|peace of mind',
+      retention:'customer|retain|relationship|trust|confident',
+      roi:'saved|thousand|million|\\$|cost|%|roi',
+      scale:'growing|scale|all locations|multiple'
+    };
+    var scored=m.quotes.map(function(q){
+      var score=0,qt=(q.t+' '+(q.c||'')).toLowerCase();
+      if(q.roles&&q.roles.indexOf(bk)!==-1)score+=10;
+      if(q.a&&q.a!==q.c&&q.a.indexOf(' ')!==-1)score+=5; /* named person */
+    /* Extra credibility: specific title in attribution */
+      if(/\$[\d,]+|\d+%/.test(q.t))score+=3;
+      S.priorities.forEach(function(p){
+        if(kmap[p]&&new RegExp(kmap[p]).test(qt))score+=4;
+      });
+      return{q:q,score:score};
+    });
+    scored.sort(function(a,b){return b.score-a.score;});
+    best=scored[0].q;
+  }
+  var qt2=best?best.t:m.pQ;
+  var qa =best?(best.a+(best.c?', '+best.c:'')):m.pA;
+  var ql =best?(best.cs||m.pL):m.pL;
+  var qv =best?(best.vid||null):(m.vid||null);
+  document.getElementById('mktQT').textContent='\u201c'+qt2+'\u201d';
+  document.getElementById('mktQA').textContent='\u2014 '+qa;
+  var lhtml='';
+  if(ql){var _qlp=csLink(ql);lhtml+='<a class="mqlink" href="'+_qlp+'" target="_blank">'+(ql&&ql.indexOf('/downloads/')!==-1?'&#128196; PDF Case Study':'&#128196; Case Study')+'</a>';}
+  if(qv)lhtml+='<a class="mqlink vid" href="'+qv+'" target="_blank">&#9654; Video</a>';
+  document.getElementById('mktQLinks').innerHTML=lhtml;
+  document.getElementById('mktQR').classList.add('show');
+  chkBtn();
+}
+function chkBtn(){document.getElementById('s1next').disabled=!(S.priorities.length>0||S.role.trim().length>0||S.market!=='');}
+var ROLE_SUBS={
+  executive:['President','COO','Managing Director','Principal / Partner'],
+  cfo:['Controller','VP of Finance','Accounting Manager','CFO'],
+  ops:['Operations Director','General Manager','VP of Operations','Superintendent','Office Manager'],
+  dispatch:['Dispatch Supervisor','Fuel Manager','Logistics Manager','Transportation Director'],
+  fleet:['Transportation Director','Logistics Manager','Fleet Supervisor'],
+  sales:['Sales & Rental Manager','VP of Sales','Business Development','Account Manager'],
+  safety:['EHS Manager','Compliance Officer','Safety Director'],
+  procurement:['VP of Purchasing','Supply Chain Manager','Materials Manager'],
+  plant:['Site Manager','Facility Manager','Superintendent','Supervisor','Store Manager']
+};
+function pickRole(el,lbl){
+  S.role=lbl;
+  document.getElementById('roleInput').value=lbl;
+  document.querySelectorAll('#roleChips .chip').forEach(function(ch){ch.classList.remove('on');});
+  el.classList.add('on');
+  var bucket=el.getAttribute('data-bucket');
+  var subs=ROLE_SUBS[bucket]||[];
+  var subRow=document.getElementById('roleSubRow');
+  var subChips=document.getElementById('roleSubChips');
+  if(subs.length){
+    subChips.innerHTML=subs.map(function(s){
+      return '<span class="chip chip-sub" onclick="setRole(\''+s+'\')">'+s+'</span>';
+    }).join('');
+    subRow.style.display='block';
+  } else {
+    subRow.style.display='none';
+  }
+  chkBtn();
+}
+function setRole(lbl){S.role=lbl;document.getElementById('roleInput').value=lbl;document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});document.querySelectorAll('.chip').forEach(function(c){if(c.textContent.trim()===lbl)c.classList.add('on');});chkBtn();}
+function onRoleType(v){S.role=v;document.querySelectorAll('.chip').forEach(function(ch){ch.classList.remove('on');});document.getElementById('roleSubRow').style.display='none';chkBtn();}
+function updateMonitoringNote(){
+  var m=S.currentMethod,note=document.getElementById('monitoringNote'),txt=document.getElementById('monitoringNoteText');
+  if(m==='manual-callins'){note.style.display='flex';txt.innerHTML='<strong>Noted:</strong> We\'ll set manual site visits to 0 on the next page, since you rely on call-ins. Emergency delivery costs will be scaled up to reflect the higher run-out frequency that typically results.';}
+  else if(m==='mixed'){note.style.display='flex';txt.innerHTML='<strong>Noted:</strong> Mix of manual rounds and customer call-ins is the most common situation we see — and often the costliest. We\'ll pre-fill your sliders to reflect both the wasted drive time <em>and</em> the run-out risk that call-ins create.';}
+  else if(m==='partial'){note.style.display='flex';txt.innerHTML='<strong>Noted:</strong> Since you already have some monitoring, we\'ll set conservative defaults that reflect partial coverage. The savings shown represent the upgrade to full TankScan coverage.';}
+  else if(m==='other-system'){note.style.display='flex';txt.innerHTML='<strong>Noted:</strong> We\'ll highlight case studies where customers <em>switched to TankScan</em> from another system — and what they gained. Defaults reflect typical partial-monitoring operations.';}
+  else{note.style.display='none';}
+}
+
+/* ═════════════════════════════════════
+   SLIDERS
+═════════════════════════════════════ */
+function slU(k,rv){
+  var v=parseFloat(rv);
+  if(isNaN(v))return;
+  var prevNTanks=S.nTanks;
+  S[k]=v;
+  /* Auto-scale emergMo and runouts when nTanks changes — realistic (sub-linear) */
+  if(k==='nTanks'&&v>0&&prevNTanks>0&&prevNTanks!==v){
+    /* Scale emergMo and runouts proportionally with tank count change.
+       Use per-tank rates derived from current values, then re-apply to new tank count.
+       Sub-linear (power 0.6) so large fleets don't get unrealistically high numbers.
+       Always execute — no ratio guard that blocks extreme slider ranges. */
+    var baseRateE=S.emergMo/Math.pow(prevNTanks,0.6);
+    var newEmerg=Math.max(1,Math.round(baseRateE*Math.pow(v,0.6)));
+    newEmerg=Math.min(newEmerg,Math.max(1,Math.round(v*0.20)));
+    S.emergMo=newEmerg;
+    var cfgE=slCfg.emergMo;
+    var vCE=Math.min(cfgE.max,Math.max(cfgE.min,S.emergMo));
+    var pctE=(vCE-cfgE.min)/(cfgE.max-cfgE.min)*100;
+    var fiE=document.getElementById('fill-emergMo');
+    var thE=document.getElementById('thumb-emergMo');
+    var slE=document.getElementById('sl-emergMo');
+    var inpE=document.getElementById('sv-emergMo');
+    if(fiE)fiE.style.width=pctE+'%';
+    if(thE)thE.style.left=pctE+'%';
+    if(slE)slE.value=vCE;
+    if(inpE&&document.activeElement!==inpE)inpE.value=cfgE.f(S.emergMo);
+
+    var baseRateR=S.runouts/Math.pow(prevNTanks,0.55);
+    var newRunouts=Math.max(0,Math.round(baseRateR*Math.pow(v,0.55)));
+    newRunouts=Math.min(newRunouts,Math.max(0,Math.round(v*0.35)));
+    S.runouts=newRunouts;
+    var cfgR=slCfg.runouts;
+    var vCR=Math.min(cfgR.max,Math.max(cfgR.min,S.runouts));
+    var pctR=(vCR-cfgR.min)/(cfgR.max-cfgR.min)*100;
+    var fiR=document.getElementById('fill-runouts');
+    var thR=document.getElementById('thumb-runouts');
+    var slR=document.getElementById('sl-runouts');
+    var inp2=document.getElementById('sv-runouts');
+    if(fiR)fiR.style.width=pctR+'%';
+    if(thR)thR.style.left=pctR+'%';
+    if(slR)slR.value=vCR;
+    if(inp2&&document.activeElement!==inp2)inp2.value=cfgR.f(S.runouts);
+    liveP();
+  }
+  var c=slCfg[k],mn=c.min,mx=c.max;
+  /* clamp slider visual to its range, but allow S[k] to exceed it */
+  var vClamped=Math.min(mx,Math.max(mn,v));
+  var p=(vClamped-mn)/(mx-mn)*100;
+  var inp=document.getElementById('sv-'+k);
+  if(inp&&document.activeElement!==inp)inp.value=c.f(v);
+  var fill=document.getElementById('fill-'+k);
+  var thumb=document.getElementById('thumb-'+k);
+  var sl=document.getElementById('sl-'+k);
+  if(fill)fill.style.width=p+'%';
+  if(thumb)thumb.style.left=p+'%';
+  if(sl)sl.value=vClamped;
+  var row=document.getElementById('row-'+k);
+  if(row){if(v===0)row.classList.add('zero-state');else row.classList.remove('zero-state');}
+  liveP();
+}
+function slUManual(k,raw){
+  /* strip $, commas, K/M suffix */
+  var s=String(raw).replace(/[$,\s]/g,'');
+  if(/k$/i.test(s))s=String(parseFloat(s)*1000);
+  if(/m$/i.test(s))s=String(parseFloat(s)*1000000);
+  var v=parseFloat(s);
+  if(isNaN(v)||v<0)return;
+  S[k]=v;
+  slU(k,v);
+}
+var SLIDER_KEYS=['nTanks','chkMo','chkCost','emergMo','emergPrem','runouts','custVal'];
+function applyDefaults(d){SLIDER_KEYS.forEach(function(k){if(d[k]!==undefined)slU(k,d[k]);});}
+function initSl(){SLIDER_KEYS.forEach(function(k){slU(k,S[k]);});}
+
+/* ═════════════════════════════════════
+   LIVE PREVIEW
+═════════════════════════════════════ */
+function liveP(){var c=calc();document.getElementById('ls-gross').textContent=fD(c.gross);document.getElementById('ls-cost').textContent=fD(c.annCost/12);document.getElementById('ls-net').textContent=fD(c.net);document.getElementById('ls-payback').textContent=c.payback<1?'<1 mo':Math.round(c.payback)+' mo';}
+
+/* ═════════════════════════════════════
+   NAVIGATION
+═════════════════════════════════════ */
+/* Allow tab clicks to navigate to completed steps */
+function tabClick(n){
+  if(n===1)goStep(1);
+  else if(n===2&&(S.market||S.priorities.length||S.role))goStep(2);
+  else if(n===3&&document.getElementById('ptab-3').classList.contains('done'))goStep(3);
+}
+function goStep(n){
+  if(n===2){
+    S.dispersion=document.getElementById('dispersion').value;
+    S.currentMethod=document.getElementById('currentMethod').value;
+    var d=getSmartDefaults();
+    applyDefaults(d);
+    /* show smart note on step 2 */
+    var notes=[],m=S.market,method=S.currentMethod;
+    if(method==='manual-callins')notes.push('Manual site visits set to <strong>0</strong> since you rely on customer call-ins.');
+    if(method==='other-system'||method==='partial')notes.push('Defaults adjusted for partial monitoring coverage.');
+    if(m&&MKT[m])notes.push('Numbers pre-filled for <strong>'+MKT[m].label+'</strong> operations.');
+    if(S.dispersion==='remote')notes.push('Travel costs scaled up for remote/rural geography.');
+    if(notes.length){document.getElementById('smartNote2').style.display='flex';document.getElementById('smartNote2Text').innerHTML='We pre-filled these numbers based on your situation: '+notes.join(' ')+'  Adjust anything — the savings estimate updates live.';}
+    else document.getElementById('smartNote2').style.display='none';
+  }
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('panel-'+n).classList.add('active');
+  for(var i=1;i<=3;i++){var t=document.getElementById('ptab-'+i);t.classList.remove('active','done');var pn=t.querySelector('.pn');if(i<n){t.classList.add('done');pn.textContent='✓';}else if(i===n){t.classList.add('active');pn.textContent=String(i);}else pn.textContent=String(i);}
+  document.getElementById('pbar').style.width=(n/3*100)+'%';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===3){renderAll();showSticky();}else var _sb=document.getElementById('stickyBar');if(_sb)_sb.classList.remove('show');;
+}
+
+/* ═════════════════════════════════════
+   CALC
+═════════════════════════════════════ */
+function calc(){
+  var s=S,m=MKT[s.market]||MKT.other;
+  var dM=m.dispMult*(s.dispersion==='remote'?1.35:s.dispersion==='regional'?1.0:0.7);
+  var chkSav=s.nTanks*s.chkMo*12*s.chkCost*0.30;
+  var emSav=s.emergMo*12*s.emergPrem*0.90;
+  var rtSav=s.nTanks*20*dM;
+  var retSav=s.runouts*0.55*s.custVal*0.40;
+  var hazSav=0; /* Safety & Compliance: value not quantified — removed per design */
+  var gross=chkSav+emSav+rtSav+retSav+hazSav;
+  var annCost=s.nTanks*30*12;
+  var net=gross-annCost;
+  var payback=gross>0?(annCost/gross*12):999;
+  var roi=annCost>0?Math.round((net/annCost)*100):0;
+  return{chkSav:chkSav,emSav:emSav,rtSav:rtSav,retSav:retSav,hazSav:hazSav,
+         gross:gross,annCost:annCost,net:net,payback:payback,roi:roi,
+         emergCut:Math.round(s.emergMo*12*0.90),visitCut:Math.round(s.nTanks*s.chkMo*12*0.30),
+         hazard:m.hazard};
+}
+
+/* ═════════════════════════════════════
+   FORMAT
+═════════════════════════════════════ */
+function fD(n){var a=Math.abs(n),sg=n<0?'-':'';return sg+(a>=1e6?'$'+(a/1e6).toFixed(1)+'M':a>=1000?'$'+Math.round(a/1000)+'K':'$'+Math.round(a).toLocaleString());}
+function fN(n){return Math.round(n).toLocaleString();}
+
+/* ═════════════════════════════════════
+   STICKY
+═════════════════════════════════════ */
+function showSticky(){var c=calc();document.getElementById('s-net').textContent=fD(c.net);document.getElementById('s-pb').textContent=c.payback<1?'<1 mo':Math.round(c.payback)+' mo';document.getElementById('s-3yr').textContent=fD(c.net*3);var _sb2=document.getElementById('stickyBar');if(_sb2)_sb2.classList.add('show');;}
+
+/* ═════════════════════════════════════
+   PERSONA BUCKET
+═════════════════════════════════════ */
+function getBucket(){
+  var r=S.role.toLowerCase(),p=S.priorities;
+  if(/cfo|financ|account|budget|controller/i.test(r))return'cfo';
+  if(/ceo|president|founder|principal/i.test(r))return'ceo';
+  if(/owner|operator/i.test(r))return'ceo';
+  if(/coo|chief operat/i.test(r))return'coo';
+  if(/vp.?sales|sales dir|business dev/i.test(r))return'sales';
+  if(/sales.?rent|rental/i.test(r))return'sales';
+  if(/vp.?op|director.?op|operations director/i.test(r))return'vpops';
+  if(/general manager/i.test(r))return'vpops';
+  if(/superintendent/i.test(r))return'vpops';
+  if(/hse|safety|environ|compliance|ehs/i.test(r))return'hse';
+  if(/dispatch|schedul/i.test(r))return'dispatch';
+  if(/fuel manager/i.test(r))return'dispatch';
+  if(/fleet|transport/i.test(r))return'fleet';
+  if(/purchas|procure|supply|vp.?purchas/i.test(r))return'procurement';
+  if(/plant|facilit|site|supervisor/i.test(r))return'plant';
+  if(/logistic/i.test(r))return'dispatch';
+  if(/office manager|property manager|commercial/i.test(r))return'ops';
+  if(/store manager/i.test(r))return'ops';
+  if(!S.role.trim()){
+    if(p.indexOf('roi')!==-1)return'cfo';
+    if(p.indexOf('retention')!==-1)return'sales';
+    if(p.indexOf('safety')!==-1)return'hse';
+    if(p.indexOf('routing')!==-1)return'dispatch';
+    if(p.indexOf('scale')!==-1)return'vpops';
+    if(p.indexOf('labor')!==-1)return'fleet';
+  }
+  return'ops';
+}
+
+/* ═════════════════════════════════════
+   RENDER ALL
+═════════════════════════════════════ */
+function renderAll(){
+  var c=calc(),s=S,m=MKT[s.market]||MKT.other,bk=getBucket();
+  var rl=s.role.trim()||'Your Team';
+  var dL={local:'local sites',regional:'regional mix',remote:'remote locations'}[s.dispersion];
+  var methLabels={'manual-site':'Manual Site Visits','manual-callins':'Customer Call-Ins','mixed':'Mixed (visits + call-ins)','partial':'Partial Monitoring','other-system':'Other System'};
+
+  /* Print sub */
+  document.getElementById('print-sub').textContent=rl+' · '+m.label+' · '+fN(s.nTanks)+' tanks · '+dL+' · TankScan.com';
+
+  var bkLabels={cfo:'Financial Case',ceo:'Leadership Overview',coo:'Operations Brief',sales:'Sales & Retention',vpops:'Operations ROI',hse:'Safety & Compliance',dispatch:'Dispatch Operations',fleet:'Fleet Management',procurement:'Procurement Value',plant:'Site Management',ops:'Operations Overview'};
+  document.getElementById('r-eyebrow').textContent=(bkLabels[bk]||'Operations')+' — '+m.label+' · '+fN(s.nTanks)+' Tanks';
+  document.getElementById('r-gross-hero').textContent=fD(c.gross);
+  document.getElementById('r-sub').textContent='Based on '+fN(s.nTanks)+' tanks · '+m.label.split(' & ')[0]+' · '+dL;
+  document.getElementById('r-payback-hero').textContent=c.payback<1?'<1 mo':Math.round(c.payback)+' mo';
+  document.getElementById('r-3yr-hero').textContent=fD(c.net*3);
+
+  /* KPI tiles */
+  document.getElementById('roi-pct').textContent=c.roi+'%';
+  document.getElementById('roi-net').textContent=fD(c.net);
+  document.getElementById('roi-pb').textContent=(c.payback<1?'<1':Math.round(c.payback))+' mo';
+  document.getElementById('roi-3yr').textContent=fD(c.net*3);
+
+  /* Savings breakdown bars */
+  var mx=c.gross||1;
+  function sB(bid,vid,val){document.getElementById(vid).textContent=fD(val);setTimeout(function(){document.getElementById(bid).style.width=Math.min(100,Math.round(val/mx*100))+'%';},350);}
+  sB('bar-chk','v-chk',c.chkSav);sB('bar-em','v-em',c.emSav);sB('bar-rt','v-rt',c.rtSav);sB('bar-ret','v-ret',c.retSav);
+  document.getElementById('v-cost').textContent='−'+fD(c.annCost);
+  document.getElementById('v-net').textContent=fD(c.net);
+  /* Safety & Compliance row removed */
+
+  /* Dynamic breakdown detail lines */
+  var el;
+  el=document.getElementById('bkd-chk-detail');
+  if(el)el.textContent='~30% reduction in trips to tank sites — saving '+fD(c.chkSav)+'/yr in driver time & fuel';
+  el=document.getElementById('bkd-em-detail');
+  if(el)el.textContent='~90% of '+fN(s.emergMo*12)+' emergency dispatches/yr prevented — saving '+fD(c.emSav)+'/yr';
+  el=document.getElementById('bkd-ret-detail');
+  if(el)el.textContent=Math.round(s.runouts*0.55)+' at-risk accounts protected — est. '+fD(c.retSav)+'/yr in retention value';
+
+  /* Input recap pills */
+  var pills=[];
+  if(s.role.trim())pills.push(s.role.trim());
+  if(m.label)pills.push(m.label.split(' & ')[0]);
+  pills.push(fN(s.nTanks)+' tanks');
+  pills.push(dL);
+  if(s.currentMethod&&s.currentMethod!=='manual-site')pills.push(methLabels[s.currentMethod]||s.currentMethod);
+  if(s.priorities.length)pills.push(s.priorities.length+' challenge'+(s.priorities.length>1?'s':'')+' flagged');
+  var rpEl=document.getElementById('recapPills');
+  if(rpEl)rpEl.innerHTML=pills.map(function(p){return'<span class="recap-pill">'+p+'</span>';}).join('');
+
+  /* Operational metrics grid */
+  var opMets=[
+    {v:fN(c.visitCut)+'/yr',l:'Wasted Trips Reduced',s:'~30% fewer trips to tank sites'},
+    {v:fN(c.emergCut)+'/yr',l:'Emergency Dispatches Cut',s:'~90% fewer run-out scrambles'},
+    {v:fD(c.net/12),l:'Monthly Net Savings',s:'After all TankScan costs'},
+    {v:(c.payback<1?'<1':Math.round(c.payback))+' mo',l:'Full Payback Period',s:'Then pure bottom-line gain'}
+  ];
+  var omEl=document.getElementById('opMetricsGrid');
+  if(omEl)omEl.innerHTML=opMets.map(function(x){return'<div class="op-m"><div class="op-m-val">'+x.v+'</div><div class="op-m-lbl">'+x.l+'</div><div class="op-m-sub">'+x.s+'</div></div>';}).join('');
+
+  /* Wins role label */
+  var wrEl=document.getElementById('wins-role-label');
+  if(wrEl)wrEl.textContent=rl+' in '+(m.label||'Your Operation');
+
+  /* Sticky bar */
+  document.getElementById('s-net').textContent=fD(c.net);
+  document.getElementById('s-pb').textContent=c.payback<1?'<1 mo':Math.round(c.payback)+' mo';
+  document.getElementById('s-3yr').textContent=fD(c.net*3);
+
+  renderVids(m,bk);
+  renderQ(m,bk);
+  renderWins(c);
+  renderPersona(c,bk);
+  renderCallouts(c);
+  renderAssumptions(c,s,m);
+}
+
+function renderVids(m,bk){
+  var shown={};
+  var btns=[];
+  /* 1. Primary market video first */
+  if(m.vid){shown[m.vid]=1;btns.push('<a class="vb-btn vb-primary" href="'+m.vid+'" target="_blank"><span class="vy">▶</span> '+m.vidLabel+'</a>');}
+  /* 2. Additional vids from same market quotes */
+  (m.quotes||[]).forEach(function(q){
+    if(q.vid&&!shown[q.vid]&&btns.length<3){
+      shown[q.vid]=1;
+      btns.push('<a class="vb-btn" href="'+q.vid+'" target="_blank"><span class="vy">▶</span> '+q.vidL+'</a>');
+    }
+  });
+  /* 3. Fill remaining slots from ALL_VIDS (all customer testimonials), cap at 6 */
+  ALL_VIDS.forEach(function(v){if(!shown[v.url]&&btns.length<6){shown[v.url]=1;btns.push('<a class="vb-btn" href="'+v.url+'" target="_blank"><span class="vy">▶</span> '+v.label+'</a>');}});
+  document.getElementById('vidBtns').innerHTML=btns.join('');
+}
+
+/* ═════════════════════════════════════
+   QUOTES — persona + method aware, ranked
+═════════════════════════════════════ */
+
+/* ── PDF override map ── */
+var PDF_MAP={
+  'https://tankscan.com/downloads/documents/bulk-fuel-delivery-case-study.pdf':'https://tankscan.com/downloads/documents/bulk-fuel-delivery-case-study.pdf',
+  'https://tankscan.com/news/tankscan-helps-mitten-inc-cut-costs-increase-efficiency-2':'https://tankscan.com/downloads/documents/bulk-fuel-storage-and-distributor-case-study.pdf',
+  'https://tankscan.com/news/tankscan-saves-jiffy-lube-franchisee-thousands-of-dollars-and-makes-inventory-management-easier':'https://tankscan.com/downloads/documents/fast-lube-bulk-tank-inventory-case-study.pdf',
+  'https://tankscan.com/news/washing-systems-strengthens-field-operations-with-remote-level-monitoring':'https://tankscan.com/downloads/documents/monitoring-remote-laundry-chemical-tanks-case-study.pdf',
+  'https://tankscan.com/news/tankscan-transports-savings-for-t-r-oil-company-2':'https://tankscan.com/downloads/documents/diesel-exhaust-fluid-solutions-case-study.pdf',
+  'https://tankscan.com/news/tankscan-helps-migrate-legacy-tank-monitoring-software':'https://tankscan.com/downloads/documents/bulk-liquid-inventory-monitoring-case-study.pdf',
+  'https://tankscan.com/news/environmentally-friendly-tgal-saves-thousands-with-monitoring-solution':'https://tankscan.com/downloads/documents/wastewater-monitoring-case-study.pdf',
+  'https://tankscan.com/news/tankscan-eliminates-overpayment-for-haz-mat-environmental-services':'https://tankscan.com/downloads/documents/used-oil-and-waste-liquid-collection-case-study.pdf',
+  'https://tankscan.com/news/field-operations-automated-with-remote-level-monitoring':'https://tankscan.com/downloads/documents/liquid-fertilizer-monitoring-case-study.pdf',
+  'https://tankscan.com/news/maintaining-water-levels-at-the-vineyard-with-remote-level-monitoring':'https://tankscan.com/downloads/documents/water-leakage-monitoring-case-study.pdf',
+  'https://tankscan.com/news/desert-southwest-landlord-saves-10-000-per-year-while-maintaining-happy-tennants':'https://tankscan.com/downloads/documents/commercial-property-water-management-case-study.pdf',
+  'https://tankscan.com/news/the-reservoir-wont-run-dry-with-the-tankscan-solution':'https://tankscan.com/downloads/documents/housing-community-water-management-case-study.pdf',
+  'https://tankscan.com/news/costs-reduced-reliability-improved-at-midwest-manufacturer':'https://tankscan.com/downloads/documents/roof-top-and-mezzanine-heat-exchange-monitoring-case-study.pdf',
+  'https://tankscan.com/news/tankscan-helps-jet-engine-manufacturer-improve-operational-reliability':'https://tankscan.com/downloads/documents/lube-system-health-monitoring-case-study.pdf',
+  'https://tankscan.com/news/solvent-inventory-management-using-non-contact-radar':'https://tankscan.com/downloads/documents/solvent-inventory-management-case-study.pdf',
+  'https://tankscan.com/news/remote-level-monitoring-benefits-concrete-admixture-manufacturer':'https://tankscan.com/downloads/documents/concrete-admixtures-monitoring-case-study.pdf',
+  'https://tankscan.com/news/one-million-gallons-optimized-at-fertilizer-wholesaler':'https://tankscan.com/downloads/documents/liquid-fertilizer-monitoring-for-wholesaler-case-study.pdf',
+  'https://tankscan.com/news/california-nursery-saves-time-with-remote-tank-level-monitoring':'https://tankscan.com/downloads/documents/diesel-fuel-monitoring-plant-nursery-case-study.pdf',
+  'https://tankscan.com/news/reducing-the-risk-of-heirloom-crop-damage-at-tidewater-grain-co':'https://tankscan.com/downloads/documents/field-water-management-case-study.pdf',
+  'https://tankscan.com/news/basin-uses-tankscan-to-provide-value-added-solution-2':'https://tankscan.com/downloads/documents/fuel-tank-monitoring-case-study.pdf',
+  'https://tankscan.com/news/improved-reliability-and-safety-recognized-by-wolf-resources':'https://tankscan.com/downloads/documents/chemical-tank-management-case-study.pdf',
+  'https://tankscan.com/news/quality-support-essential-to-meeting-customer-demand':'https://tankscan.com/downloads/documents/specialty-lubricant-distribution-case-study.pdf',
+  'https://tankscan.com/news/inventory-tracking-optimized-at-energy-logistics-company':'https://tankscan.com/downloads/documents/fuel-distribution-monitoring-case-study.pdf',
+  'https://tankscan.com/news/fuel-inventory-management-streamlined-for-brantley-county-schools-2':'https://tankscan.com/downloads/documents/fuel-management-case-study.pdf'
+};
+function csLink(url){return PDF_MAP[url]||url;}
+function renderQ(m,bk){
+  var qs=m.quotes||[];
+  if(!qs.length){document.getElementById('quoteStrip').style.display='none';return;}
+  document.getElementById('quoteStrip').style.display='block';
+  var isComp=S.currentMethod==='other-system'||S.currentMethod==='partial';
+  var isMixed=S.currentMethod==='mixed';
+  var isCallIn=S.currentMethod==='manual-callins';
+  var pri=S.priorities;
+  var mkt=S.market;
+
+  /* ── Priority → keyword themes (score +4 per match in quote text) ── */
+  var prioKW={
+    runouts:    ['run-out','run out','never run','overflow','outage','empty','dry','ran out','out of fuel','out of product','run dry'],
+    emergency:  ['emergency','unplanned','scramble','last-minute','dead head','dead-heading','urgent','reactive','panic','rush','unscheduled'],
+    trips:      ['trip','wasted','drive out','manual check','drive to','physically','rounds','rolled out','unnecessary stop','wasted stop','wasted run'],
+    visibility: ['see every','one screen','anywhere','any time','visibility','dashboard','real-time','remote access','log in','mobile','from my phone','from anywhere'],
+    routing:    ['route','routing','scheduling','delivery process','on-time','on time','guess work','guesswork','predict','proactive','efficient route','delivery schedule'],
+    labor:      ['time','labor','labour','overtime','headache','manual','nightmare','clunky','difficult','simple','easy','employees','staff','half hour','30 minutes'],
+    safety:     ['safety','climb','ladder','overflow','spill','environmental','sleep at night','peace of mind','risk','flood','crack','hazard','OSHA','regulatory'],
+    retention:  ['customer','client','account','never run','relationship','trust','peace of mind','confidence','happy','loyal','retain','churn','worry free'],
+    roi:        ['saved','thousand','million','saving','cash flow','cost','negotiate','pay for','reduce','ROI','return','$10,368','$250,000','10-15%','5%','50%'],
+    scale:      ['growing','grow','scale','all locations','multiple locations','multiple sites','franchise','240 tanks','90 monitors','1 million','enterprise']
+  };
+
+  /* ── Role bucket → keyword themes (score +3 per match) ── */
+  var roleKW={
+    cfo:        ['cost','saving','thousand','million','roi','pay for','budget','cash flow','overtime','$10,368','$250,000','negotiate','5%','50%','annual','quarterly'],
+    ceo:        ['business','company','growing','scale','decision','franchise','confidence','competitive','strategy','investment','ownership','president','founder'],
+    owner:      ['one-man','my operation','I can','my time','my drivers','sleep at night','peace of mind','on my phone','while out of the office'],
+    dispatch:   ['route','delivery','dispatch','schedule','driver','call-in','guess work','guesswork','on-time','traffic','stop','wasted run','dead head','fleet'],
+    fleet:      ['driver','truck','fleet','fuel supply','route','dispatch','miles','wasted trip','wasted run','logistics','vehicle','equipment'],
+    hse:        ['safety','climb','ladder','spill','overflow','environmental','risk','sleep at night','flood','crack','hazard','OSHA','regulatory','peace of mind'],
+    sales:      ['customer','client','account','relationship','confidence','retain','trust','grow','worry free','never run','peace of mind','competitive','value-add'],
+    procurement:['inventory','order','supply','vendor','hoard','purchase','stock','negotiate','just-in-time','just in time','usage','commodity','5%'],
+    plant:      ['production','manufacturing','supply','consistent','chemical','process','automation','output','schedule','downtime','reliable'],
+    supervisor: ['check','manually','automatically','team','clients','staff','employees','site','install','easy'],
+    vpops:      ['operation','efficiency','multiple','all locations','one place','one screen','visibility','simple','streamline','scale','platform'],
+    ops:        ['simple','easy','process','manage','anywhere','any time','headache','manual','convenient','access','data','accurate']
+  };
+
+  /* ── Market affinity — reward quotes from same/adjacent market ── */
+  var mktAffinity={
+    fuel:     ['fuel','delivery','dispatch','route','driver','tank','petroleum','diesel','gasoline','gallons'],
+    lube:     ['lubricant','lube','oil','grease','bulk oil','fast lube','jiffy','franchise','supply chain','overtime'],
+    chemical: ['chemical','solvent','DEF','laundry','sensor','automation','vendor','chemical order','coatings'],
+    oilfield: ['produced water','oil field','salt water','overflow','climb','ladder','one-man','operations manager'],
+    usedoil:  ['waste','used oil','collection','recycling','antifreeze','oily','honor system','overpayment','load'],
+    cstore:   ['c-store','fuel','delivery','schedule','on-time','traffic','petroleum','distributor'],
+    ag:       ['farm','fertilizer','diesel','crop','growing','harvest','irrigation','nursery','field'],
+    water:    ['water','reservoir','irrigation','flood','vineyard','chlorine','subdivision','HOA','tenant'],
+    mfg:      ['manufacturing','production','chemical order','automation','industrial','heat exchange','lube system','mineral','aerospace'],
+    other:    []
+  };
+
+  var scored=qs.map(function(q){
+    var score=0;
+    var qt=(q.t+' '+(q.c||'')).toLowerCase();
+
+    /* Competitor-switch context (highest weight) */
+    if(isComp&&q.comp)score+=22;  /* heavy boost — switches are most persuasive */
+    if(isComp&&q.comp&&q.vid)score+=8; /* switcher WITH video = ultimate social proof */
+    if(isComp&&!q.comp)score-=3;
+
+    /* Exact role bucket match in roles[] array */
+    if(q.roles&&q.roles.indexOf(bk)!==-1)score+=10;
+
+    /* Secondary role match (role themes in quote text) */
+    var rk=roleKW[bk]||roleKW.ops;
+    rk.forEach(function(kw){if(qt.indexOf(kw)!==-1)score+=3;});
+
+    /* Priority theme matching */
+    pri.forEach(function(p){
+      var kws=prioKW[p]||[];
+      kws.forEach(function(kw){if(qt.indexOf(kw)!==-1)score+=5;});
+    });
+
+    /* Market affinity — quotes from same market get a bump */
+    var mkKW=(mktAffinity[mkt]||[]);
+    mkKW.forEach(function(kw){if(qt.indexOf(kw)!==-1)score+=4;});
+    /* Hard market alignment bonus: penalise quotes from a different market pool */
+    if(q.c&&mkt&&mkt!=='other'){
+      var otherMktKW={fuel:['lube','lubricant','chemical','produced water','used oil','fertilizer','wastewater'],lube:['chemical','produced water','fertilizer','wastewater','c-store'],chemical:['fast lube','jiffy','produced water','harvest','wastewater'],oilfield:['lubricant','fast lube','fertilizer','laundry','c-store'],ag:['produced water','lube system','c-store','antifreeze'],water:['fast lube','petroleum','lubricant','oilfield'],mfg:['farm','harvest','used oil','c-store'],usedoil:['fertilizer','vineyard','lubricant tote','lube system']};
+      var oKW=otherMktKW[mkt]||[];
+      var otherHits=oKW.filter(function(kw){return qt.indexOf(kw)!==-1;}).length;
+      if(otherHits>0)score-=(otherHits*3);
+    }
+
+    /* Geographic spread bonuses */
+    var disp=S.dispersion;
+    var remoteKW=['remote','rural','satellite','field','harvest','site','oil field','highway','distance','miles','far'];
+    var localKW=['local','fleet','nearby','city','metro','franchise','quick lube','dealership','store'];
+    if(disp==='remote'){remoteKW.forEach(function(kw){if(qt.indexOf(kw)!==-1)score+=3;});}
+    if(disp==='local'){localKW.forEach(function(kw){if(qt.indexOf(kw)!==-1)score+=3;});}
+    /* Monitoring method bonuses — align quotes to how they currently monitor */
+    if(isComp){
+      /* Other system: boost quotes that mention switching, migration, unreliable sensors */
+      if(/switch|migrat|replac|failed|unreliab|40%|dead.head|redirect/i.test(qt))score+=10;
+    }
+    if(isComp&&!q.comp){
+      /* Non-switch quote in switch context — slight additional penalty to push down */
+      score-=2;
+    }
+    if(isMixed&&(qt.indexOf('call')!==-1||qt.indexOf('guess')!==-1||qt.indexOf('predict')!==-1||qt.indexOf('schedule')!==-1))score+=6;
+    if(isCallIn&&(qt.indexOf('run-out')!==-1||qt.indexOf('never run')!==-1||qt.indexOf('empty')!==-1||qt.indexOf('outage')!==-1))score+=6;
+    /* Manual site visits → boost quotes about time savings, trip elimination */
+    var isManual=S.currentMethod==='manual-site';
+    if(isManual&&(qt.indexOf('trip')!==-1||qt.indexOf('drive')!==-1||qt.indexOf('manually')!==-1||qt.indexOf('time')!==-1||qt.indexOf('30 minutes')!==-1||qt.indexOf('half hour')!==-1))score+=5;
+    /* Partial monitoring → boost quotes about full visibility, one platform */
+    var isPartial=S.currentMethod==='partial';
+    if(isPartial&&(qt.indexOf('one screen')!==-1||qt.indexOf('all locations')!==-1||qt.indexOf('entire')!==-1||qt.indexOf('platform')!==-1||qt.indexOf('supply chain')!==-1))score+=5;
+
+    /* Specificity bonuses — concrete beats vague */
+    if(/\$[\d,]+/.test(q.t))score+=6;          /* dollar figure — high conversion */
+    if(/\$[1-9][\d,]{4,}/.test(q.t))score+=4; /* big dollar ($10k+) extra boost */
+    if(/\d+[,\d]*\s*(tanks|monitors|locations|gallons|miles)/.test(qt))score+=3; /* scale number */
+    if(/\d+[\-–]\d+%|\d+%/.test(q.t))score+=3; /* percentage */
+    if(/\d+\s*(minutes|hours|days|trips|stops|visits)/.test(qt))score+=3; /* time/count */
+
+    /* Trust asset bonuses — watchable/readable proof */
+    /* Specific results bonuses — highest trust/credibility */
+    if(/save[sd]?\s+\$|\$[\d,]+.*save[sd]?|saving[s]?.*\$|reduc[ced]+.*\d+%|eliminat[eding]+.*\d+|\d+%.*reduc/i.test(q.t))score+=6; /* quantified result */
+    if(/\d+[,\d]*\s*(gallon|tank|location|truck|monitor|stop|trip|mile)/i.test(q.t))score+=3; /* operational scale */
+    if(/switch[eding]+|migrat[eding]+|replac[eding]+|previous.*system|used.*to|before.*tankscan/i.test(q.t))score+=4; /* before/after story */
+    if(q.vid)score+=25;  /* has video — guaranteed top-2 slot, highest credibility */
+    if(q.cs&&q.cs.indexOf('/downloads/')!==-1)score+=3; /* has direct PDF */
+
+    /* Penalize very generic no-attribution quotes */
+    if(!q.a||q.a===q.c||!q.c)score-=4;
+
+    /* Named individual (first + last) over company-only */
+    if(q.a&&q.a!==q.c&&q.a.indexOf(' ')!==-1)score+=2; /* named person */
+    if(q.a&&/manager|director|president|owner|supervisor|superintendent|cmo|cfo|ceo/i.test(q.a))score+=2;
+
+    return{q:q,score:score};
+  });
+
+  scored.sort(function(a,b){return b.score-a.score;});
+  var sorted=scored.map(function(x){return x.q;});
+  /* Guarantee a video quote appears in position 0 or 1 if one exists in top 5 */
+  var hasVidTop2=sorted.length>0&&(sorted[0].vid||(sorted.length>1&&sorted[1].vid));
+  if(!hasVidTop2){
+    var vidIdx=-1;
+    for(var vi=2;vi<Math.min(sorted.length,6);vi++){if(sorted[vi].vid){vidIdx=vi;break;}}
+    if(vidIdx!==-1){
+      var vidQ=sorted.splice(vidIdx,1)[0];
+      sorted.splice(1,0,vidQ); /* insert at position 1 */
+    }
+  }
+
+  /* ── Role+context-aware headline ── */
+  var headlines={
+    cfo:        'ROI Your Finance Team Will Approve',
+    ceo:        'What Owners &amp; Presidents Say',
+    owner:      'What Owners &amp; Presidents Say',
+    dispatch:   'From Dispatchers Who Made the Switch',
+    fleet:      'From Fleet &amp; Logistics Managers',
+    hse:        'Safety Outcomes from the Field',
+    sales:      'What Customer-Facing Teams Gain',
+    procurement:'What Purchasing &amp; Supply Teams Gain',
+    plant:      'From Plant &amp; Site Managers',
+    supervisor: 'From Operations Supervisors',
+    vpops:      'From Operations Leaders Like You',
+    ops:        'What Your Peers Are Saying',
+    superintendent:'From Field Superintendents'
+  };
+  var hdl=isComp
+    ? 'Why Customers Switch to TankScan'
+    : (headlines[bk]||'What Customers in Your Industry Say');
+  document.getElementById('qs-hd-lbl').innerHTML=hdl;
+
+  /* Show top 6 quotes max for readability */
+  /* Featured quote — #1 ranked, shown large above the grid */
+  var featQ=sorted[0];
+  var fqEl=document.getElementById('featured-quote');
+  if(featQ&&fqEl){
+    document.getElementById('fq-text').innerHTML='“'+featQ.t+'”';
+    document.getElementById('fq-attr').textContent='— '+featQ.a+(featQ.c?', '+featQ.c:'');
+    var fqLinks=document.getElementById('fq-links');
+    if(fqLinks){
+      var fl='';
+      if(featQ.cs){var _fc=csLink(featQ.cs);fl+='<a href="'+_fc+'" target="_blank">'+(featQ.cs&&featQ.cs.indexOf('/downloads/')!==-1?'📄 PDF Case Study':'📄 Case Study')+'</a>';}
+      if(featQ.vid){fl+='<a href="'+featQ.vid+'" target="_blank">▶ Watch Video</a>';}
+      fqLinks.innerHTML=fl;
+    }
+    fqEl.style.display='block';
+  }
+  /* Show quotes 2–7 in the grid (skip #1 since it's featured) */
+  /* Ensure min 3 quotes shown even if market has few */
+  /* dedup — never show same quote text twice on page */
+  var shownTexts=featQ?[featQ.t]:[];
+  var pool=sorted.slice(1).filter(function(q){if(shownTexts.indexOf(q.t)!==-1)return false;shownTexts.push(q.t);return true;}).slice(0,6);
+  /* If comp context and no comp quotes in top 6, inject best comp quote */
+  if(isComp&&pool.filter(function(q){return q.comp;}).length===0){
+    var bestComp=scored.filter(function(x){return x.q.comp;}).sort(function(a,b){return b.score-a.score;})[0];
+    if(bestComp&&pool.length>=2){pool[pool.length-1]=bestComp.q;}
+  }
+  var shown=pool;
+
+  var html=shown.map(function(q){
+    var lnks='';
+    if(q.cs){var _cu=csLink(q.cs);lnks+='<a class="qs-lnk" href="'+_cu+'" target="_blank">'+(q.cs&&q.cs.indexOf('/downloads/')!==-1?'\ud83d\udcc4 PDF Case Study':'\ud83d\udcc4 Case Study')+'</a>';}
+    if(q.vid)lnks+='<a class="qs-lnk vid" href="'+q.vid+'" target="_blank">\u25b6 Watch Video</a>';
+    var tagHtml=q.tag?'<span class="qs-tag'+(q.comp?' comp':'')+'">'+q.tag+'</span>':'';
+    return (
+      '<div class="qs-item">'
+      +(q.tag?'<div class="qs-pain">'+tagHtml+'</div>':'')
+      +'<div class="qs-text">“'+q.t+'”</div>'
+      +'<div class="qs-attr">'+q.a+'<br><span>'+q.c+'</span></div>'
+      +(lnks?'<div class="qs-foot">'+lnks+'</div>':'')
+      +'</div>'
+    );
+  }).join('');
+  document.getElementById('quoteBody').innerHTML=html;
+}
+
+
+/* ═════════════════════════════════════
+   OPS WINS
+═════════════════════════════════════ */
+function renderWins(c){
+  var s=S;
+  var w=[
+    {t:'Run-Outs Eliminated',b:'Alerts fire before tanks go critical — not after a customer calls.'},
+    {t:fN(c.visitCut)+' Fewer Trips/Year',b:'Dispatch only when tanks actually need service.'},
+    {t:fN(s.nTanks)+' Tanks, One Dashboard',b:'AIP platform — any device, anywhere, anytime.'},
+    {t:'~90% Fewer Emergencies',b:fN(s.emergMo)+'/mo → ~'+fN(Math.ceil(s.emergMo*0.10))+'. No 11pm scrambles.'},
+    {t:'Buy on Data, Not Guesses',b:'Real consumption data — just-in-time orders, 5% vendor savings.'},
+    {t:'Audit Trail — Automatic',b:'Continuous level logs. Zero manual record-keeping.'},
+    {t:'30-Min Wireless Install',b:'Cellular. No trenching, no SCADA, no IT project.'},
+    {t:'30% Fleet Efficiency Gain',b:"TankScan's published average across 35,000+ monitors."}
+  ];
+  var _ow=document.getElementById('opsWins');if(_ow)_ow.innerHTML=w.map(function(x){
+    return '<div class="win"><div class="win-bar"></div><div class="win-body"><strong>'+x.t+'</strong><span>'+x.b+'</span></div></div>';
+  }).join('');
+}
+/* ═════════════════════════════════════
+   PERSONA
+═════════════════════════════════════ */
+function renderPersona(c,bk){
+  var s=S;
+  var P={
+    cfo:{t:'Your Financial Case',d:'Predictable monthly OpEx generating ' + c.roi + '% annual ROI — payback in '+Math.round(c.payback)+' months, then pure bottom-line improvement every year after.',
+      stats:[{k:'Annual ROI',v:c.roi+'%',g:true,d:'Return on total monitoring cost — recurring'},{k:'Payback',v:(c.payback<1?'<1':Math.round(c.payback))+' mo',d:'Full cost recovery'},{k:'Monthly Net',v:fD(c.net/12),g:true,d:'After all TankScan costs'}]},
+    ceo:{t:'Your Operational Advantage',d:'The distributors pulling ahead are running on data. TankScan lowers cost-to-serve, eliminates churn from run-outs, and builds a delivery operation that scales without adding headcount.',
+      stats:[{k:'3-Year Value',v:fD(c.net*3),g:true,d:'Single investment compounding annually'},{k:'Retention Value',v:fD(c.retSav),g:true,d:'Protected account revenue per year'},{k:'Annual ROI',v:c.roi+'%',g:true,d:'Return on investment'}]},
+    coo:{t:'Replace Guesswork with Data',d:'Tank levels become known, routes become optimizable, emergency costs become avoidable — all from one dashboard, no manual checks required.',
+      stats:[{k:'Net Annual P&L',v:fD(c.net),g:true,d:'Recurring and measurable'},{k:'Payback',v:(c.payback<1?'<1':Math.round(c.payback))+' mo',d:'Fast ROI'},{k:'Emergencies Cut',v:fN(c.emergCut)+'/yr',g:true,d:'Unscheduled deliveries prevented'}]},
+    sales:{t:'Your Competitive Differentiator',d:'Offer customers real-time tank visibility as a value-add. Eliminate the run-outs that send them to competitors. Protect ' + fD(c.retSav) + '/yr in account revenue.',
+      stats:[{k:'Retention Value',v:fD(c.retSav),g:true,d:Math.round(s.runouts*0.55)+' accounts protected per year'},{k:'Value Story',v:fD(c.gross),g:true,d:'Number to put in front of every prospect'},{k:'Churn Risk Cut',v:'~55%',g:true,d:'Run-out incidents that risk account loss'}]},
+    vpops:{t:'An Operation That Scales',d:'Manual monitoring scales linearly — more tanks means more headcount. TankScan breaks that equation. One dashboard, any number of sites, flat operating cost.',
+      stats:[{k:'Net Annual Return',v:fD(c.net),g:true,d:'From eliminating manual effort'},{k:'Fleet Coverage',v:fN(s.nTanks)+' tanks',d:'One screen, one person'},{k:'3-Year Value',v:fD(c.net*3),g:true,d:'The investment case'}]},
+    hse:{t:'24/7 Visibility — No Manual Checks',d:'Unmonitored tanks are a compliance blind spot. Continuous logging with automated threshold alerts gives you documented coverage and regulatory confidence.',
+      stats:[{k:'Run-Outs Prevented',v:Math.round(s.runouts*0.90)+'/yr',g:true,d:'Fewer incidents, fewer exposures'},{k:'Coverage',v:'24/7',d:'Automated — no manual check needed'},{k:'Audit Trail',v:'Auto-logged',d:'Supports regulatory reporting'}]},
+    dispatch:{t:'Route on Data, Not Guesswork',d:'Real-time levels on every tank, right on your screen. Alerts fire before a tank goes critical — giving you time to plan the dispatch, not scramble it.',
+      stats:[{k:'Emergencies Cut',v:fN(c.emergCut)+'/yr',g:true,d:'Proactive alerts replace reactive calls'},{k:'Route Savings',v:fD(c.rtSav),g:true,d:'Smarter scheduling from real inventory data'},{k:'Run-Out Rate',v:'\u221290%',g:true,d:'The metric that matters most at your desk'}]},
+    fleet:{t:'Stop Wasting Trips',d:'Every unnecessary check run wastes driver time, fuel, and truck life. TankScan eliminates the majority of wasted visits and replaces them with data-driven dispatch.',
+      stats:[{k:'Visits Eliminated',v:fN(c.visitCut)+'/yr',g:true,d:'Automated alerts replace drive-out-and-look runs'},{k:'Labor Savings',v:fD(c.chkSav),g:true,d:'Direct savings from eliminating manual runs'},{k:'Efficiency Gain',v:'~30%',g:true,d:'TankScan customer average'}]},
+    procurement:{t:'Buy on Data, Not Panic',d:'Without inventory visibility you buy at spot prices and carry buffer stock. TankScan reveals true consumption across all sites — enabling contract purchasing and demand forecasting.',
+      stats:[{k:'Visibility',v:'All sites',d:'Daily aggregate consumption data'},{k:'Emergency Savings',v:fD(c.emSav),g:true,d:'Eliminated panic buying at premium prices'},{k:'Vendor Leverage',v:'Volume-based',g:true,d:'Real demand enables contract rates'}]},
+    plant:{t:'Know Before You Run Out',d:'Instant visibility into all storage assets without waiting for scheduled checks. Alerts fire at your set threshold — never find out you are out when it stops production.',
+      stats:[{k:'Tanks Visible',v:fN(s.nTanks),d:'All on one screen'},{k:'Run-Outs Prevented',v:Math.round(s.runouts*0.90)+'/yr',g:true,d:'Proactive alerts stop stockouts'},{k:'Net Savings',v:fD(c.net),g:true,d:'Total annual benefit'}]},
+    ops:{t:'Stop Reacting. Start Managing.',d:'Know what is in every tank before drivers leave the yard. Routes become proactive. Emergencies drop. Labor moves to productive work.',
+      stats:[{k:'Visits Eliminated',v:fN(c.visitCut)+'/yr',g:true,d:'Automated alerts replace wasted drive-outs'},{k:'Emergencies Cut',v:fN(c.emergCut)+'/yr',g:true,d:'Never caught off guard again'},{k:'Net Savings',v:fD(c.net),g:true,d:'Labor, fuel, and emergency cost combined'}]}
+  };
+  var per=P[bk]||P.ops;
+  var piEl=document.getElementById('personaIcon');if(piEl)piEl.innerHTML='';
+  document.getElementById('personaTitle').innerHTML=per.t;
+  document.getElementById('personaDesc').innerHTML=per.d;
+  document.getElementById('personaStats').innerHTML=per.stats.map(function(st){
+    return '<div class="ps"><div class="ps-k">'+st.k+'</div><div class="ps-v'+(st.g?' g':'')+'" title="'+st.d+'">'+st.v+'</div><div class="ps-d">'+st.d+'</div></div>';
+  }).join('');
+  /* Persona role quote — best matched quote for this bucket */
+  var pbk=getBucket();
+  var pm=MKT[S.market]||MKT.other;
+  var pqs=(pm.quotes||[]).filter(function(q){return q.roles&&q.roles.indexOf(pbk)!==-1;});
+  var pqEl=document.getElementById('personaQuoteCol');
+  if(pqEl&&pqs.length){
+    var pq=pqs[0];
+    var pqLink=pq.cs?'<a class="qs-lnk" style="margin-top:8px;display:inline-block" href="'+csLink(pq.cs)+'" target="_blank">&#128196; Case Study</a>':'';
+    pqEl.innerHTML='<div style="font-style:italic;color:var(--cyan-lt);font-size:13px;line-height:1.5;margin-bottom:8px">&#x201C;'+pq.t+'&#x201D;</div><div style="font-size:11px;color:var(--muted);font-weight:600">&#x2014; '+pq.a+(pq.c?', '+pq.c:'')+pqLink+'</div>';
+  } else if(pqEl){pqEl.style.display='none';}
+  /* Role-specific eyebrow label */
+  var eyeEl=document.getElementById('personaEyebrow');
+  if(eyeEl){
+    var rLabels={cfo:'Finance & CFO',ceo:'Owners & Executives',coo:'Operations Leadership',dispatch:'Dispatchers & Schedulers',fleet:'Fleet & Transport',hse:'Safety & HSE',sales:'Sales & Account Mgmt',plant:'Plant & Site Managers',procurement:'Purchasing & Procurement',vpops:'Operations Directors',ops:'Operations Teams'};
+    eyeEl.textContent='What This Means for '+(rLabels[pbk]||S.role.trim()||'Your Role');
+  }
+}
+/* ═════════════════════════════════════
+   PRIORITY CALLOUTS
+═════════════════════════════════════ */
+function renderCallouts(c){
+  var s=S;
+  var _pc=document.getElementById('priorityCallouts');if(!_pc)return;
+  if(!s.priorities.length){_pc.innerHTML='';return;}
+  var CM={
+    runouts:{t:'Stopping Run-Outs',b:'Alerts at your threshold mean your team knows before a tank goes critical. Run-outs drop ~90% — from '+fN(s.runouts)+'/yr to ~'+fN(Math.ceil(s.runouts*0.10))+'.'},
+    trips:{t:'Eliminating Wasted Trips',b:'You currently run ~'+fN(s.nTanks*s.chkMo*12)+' site visits/yr. TankScan cuts ~'+fN(c.visitCut)+' of those — saving '+fD(c.chkSav)+'/yr in labor and fuel.'},
+    emergency:{t:'Reducing Emergency Dispatches',b:'At '+s.emergMo+'/mo you spend ~'+fD(s.emergMo*s.emergPrem*12)+'/yr on emergency premiums. TankScan reduces this ~90% — saving '+fD(c.emSav)+'.'},
+    visibility:{t:'Real-Time Tank Visibility',b:'All '+fN(s.nTanks)+' tanks on one screen, updated continuously. No phone calls, no drive-outs, no guessing.'},
+    routing:{t:'Data-Driven Routing',b:'Scheduling around actual levels — not guesses — is worth '+fD(c.rtSav)+'/yr in fleet efficiency for an operation your size.'},
+    labor:{t:'Labor Efficiency',b:'Cutting '+fN(c.visitCut)+' unnecessary visits/yr frees significant driver capacity — '+fD(c.chkSav)+'/yr redirected to productive deliveries.'},
+    safety:{t:'Safety & Compliance',b:'Continuous 24/7 logging with threshold alerts reduces overfill/run-out risk and generates a built-in audit trail.'},
+    retention:{t:'Customer Retention',b:'With '+s.runouts+' run-outs/yr, ~'+fN(Math.round(s.runouts*0.55))+' accounts are at churn risk. TankScan protects an est. '+fD(c.retSav)+'/yr in account revenue.'},
+    roi:{t:'Your ROI Breakdown',b:'<strong>'+c.roi+'% annual return</strong> on monitoring cost · <strong>'+Math.round(c.payback)+'-month payback</strong> · <strong>'+fD(c.net*3)+' 3-year net</strong> — confirmed numbers for your next budget conversation.'},
+    scale:{t:'Scaling Without Headcount',b:'As you add tanks, per-tank monitoring cost stays flat. Manual monitoring scales with people — TankScan does not.'}
+  };
+  var html='<div class="pc-lbl">Relevant to Your Priorities</div><div class="wins-grid" style="margin-bottom:0">';
+  s.priorities.forEach(function(k){
+    var co=CM[k];
+    if(co)html+='<div class="win"><div class="win-bar"></div><div class="win-body"><strong>'+co.t+'</strong><span>'+co.b+'</span></div></div>';
+  });
+  html+='</div>';
+  if(_pc)_pc.innerHTML=html;
+}
+/* ═════════════════════════════════════
+   MODAL
+═════════════════════════════════════ */
+function openModal(){var _mb=document.getElementById('modalBg');if(_mb)_mb.classList.add('open');;document.body.style.overflow='hidden';}
+function closeModal(){var _mb2=document.getElementById('modalBg');if(_mb2)_mb2.classList.remove('open');;document.body.style.overflow='';}
+function closeMBg(e){if(e.target===document.getElementById('modalBg'))closeModal();}
+function switchMTab(tab){
+  document.querySelectorAll('.mtab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.mpanel').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('mtab-'+tab).classList.add('active');
+  document.getElementById('mpanel-'+tab).classList.add('active');
+}
+function submitDemo(){
+  var fn=document.getElementById('f-fn').value.trim(),em=document.getElementById('f-em').value.trim();
+  if(!fn||!em){alert('Please enter your name and email so we can reach you.');return;}
+  closeModal();
+  alert('Thank you, '+fn+'!\n\nA TankScan specialist will be in touch within 1 business day.\n\nOr call now: 1-877-847-7226');
+}
+
+/* ═════════════════════════════════════
+   INIT
+═════════════════════════════════════ */
+initSl();liveP();chkBtn();updateMonitoringNote();
+
+/* ═════════════════════════════════════
+   ASSUMPTIONS / METHODOLOGY
+═════════════════════════════════════ */
+function renderAssumptions(c,s,m){
+  var el=document.getElementById('assumGrid');
+  var noteEl=document.getElementById('assumNote');
+  if(!el)return;
+  var rows=[
+    {k:'Tanks monitored',v:fN(s.nTanks),n:'Your input'},
+    {k:'Trips to tank sites reduced',v:'30%+',n:'Based on TankScan customer data — most customers reduce trips to tank sites by over 30% after deployment'},
+    {k:'Emergency reductions',v:'~90%',n:'Based on 59 TankScan case studies — alerts prevent most run-outs before they become emergencies'},
+    {k:'Cost per site visit',v:fD(s.chkCost),n:'Your input — driver time, fuel & truck wear'},
+    {k:'Emergency premium',v:fD(s.emergPrem),n:'Your input — vs a standard scheduled delivery'},
+    {k:'Customer value at risk',v:fD(s.custVal),n:'Your input — annual revenue per at-risk account'},
+    {k:'TankScan cost assumed',v:'~$30/tank/mo',n:'Hardware lease + cellular data + AIP platform, all-in. Contact TankScan for exact pricing.'},
+    {k:'Route savings basis',v:fD(s.nTanks*20*12*(m.dispMult||(s.dispersion==='remote'?1.35:s.dispersion==='regional'?1.0:0.7))),n:'$20/tank/yr route efficiency baseline × geographic & market multipliers'}
+  ];
+  if(c.hazard)rows.push({k:'Safety/compliance value',v:'$34/tank/mo',n:'Industry average risk reduction value for hazardous fluid operations'});
+  el.innerHTML=rows.map(function(r){
+    return '<div class="assum-row"><span class="assum-k">'+r.k+'</span><span class="assum-v">'+r.v+'</span><span class="assum-n">'+r.n+'</span></div>';
+  }).join('');
+  if(noteEl)noteEl.textContent='All savings estimates apply conservative industry averages to your specific inputs. Actual results vary by operation, geography, and customer mix. TankScan recommends a site assessment for a precise quote.';
+}
+</script>
+</body>
+</html>
